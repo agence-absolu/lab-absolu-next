@@ -1,0 +1,167 @@
+---
+import HomepageCta from "./HomepageCta.astro";
+import '@fontsource/poppins/latin-500.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../pages/absolu-nuage.css';
+import FigmaHero from './FigmaHero.astro';
+import LogoBillesHero from './LogoBillesHero.astro';
+import ClientReferences from './ClientReferences.astro';
+import ProjectShowcase from './ProjectShowcase.astro';
+const { figma = false, billes = false, immersive = false, homepageV2 = false } = Astro.props;
+import { allProjects, contact, expertise, legal } from '../content';
+const agency = 'https://agence-absolu.com/';
+const navigation = homepageV2 ? { agency, expertise: agency + 'expertises', contact, allProjects, legal } : undefined;
+const cases = [
+  { title: 'Martinique Tourisme', prefix: 'La', name: 'Martinique', image: 'martinique.png', label: ['Valorisation de la destination','& expérience digitale'], url: allProjects + '/martinique-tourisme', description: 'Valoriser la destination au-delà de son image balnéaire. Absolu a réuni les offres touristiques et des conseils de visite dans un hub qui accompagne les voyageurs avant et pendant leur séjour.' },
+  { title: 'Les Arcs', prefix: 'Les', name: 'Arcs', image: 'arcs.png', url: allProjects + '/les-arcs', label: ['Plateforme &','expérience territoriale'], description: 'Refonte de plateforme et expérience territoriale.' },
+  { title: 'Le Guérandais', prefix: 'Le', name: 'Guérandais', image: 'guerandais.png', label: ['Plateforme &','expérience territoriale'], url: allProjects + '/le-guerandais', description: 'Rendre lisible l’offre de sels et valoriser le travail des paludiers. Le site associe récits, recettes et fiches produit sur une plateforme conçue pour la recherche et la découverte.' },
+  { title: 'Diager', prefix: '', name: 'Diager', image: 'diager.png', url: '/absolu-logo-billes/diager/', label: ['Refonte de plateforme','& mise en valeur de la marque'], description: 'Refonte de plateforme et mise en valeur de la marque.' },
+];
+const statement = 'Dès le brief, nous pensons ensemble ce que votre site doit raconter, comment on l’utilise et comment on le trouve.';
+const statementPhrases = ['Dès le brief, nous pensons ensemble', 'ce que votre site doit raconter,', 'comment on l’utilise', 'et comment on le trouve.'];
+const connections: Record<string, string> = {
+  strategie: 'Le cadrage donne au design, au développement et à l’acquisition des objectifs communs.',
+  contenus: 'Les contenus s’organisent avec le design des parcours et les sujets recherchés par vos publics.',
+  design: 'Les parcours relient les usages, les contraintes du site et la façon dont les visiteurs y arrivent.',
+  developpement: 'Les choix de plateforme traduisent les parcours et facilitent la publication et le suivi après la mise en ligne.',
+  acquisition: 'Les besoins de visibilité et de mesure nourrissent la structure du site dès sa conception.',
+  innovation: 'Nous testons des usages avec les équipes design et développement avant de les intégrer à un projet.',
+};
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Absolu, agence digitale du groupe LMWR. Stratégie, design, développement et acquisition." />
+  <link rel="icon" href="/media/rail-6.svg" type="image/svg+xml" />
+  <title>{immersive ? "Absolu — Expérience immersive" : "Absolu — Variante nuage de points"}</title>
+</head>
+<body class:list={[figma && "figma-variant", billes && "logo-billes-page", immersive && "immersive-page", homepageV2 && "homepage-v2"]} data-rail-theme={homepageV2 ? "light-ink" : undefined}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  {!figma && !billes && <div class="studio-stage">
+  <header class="top shell">
+    <a class="brand" href="#accueil" aria-label="Absolu, accueil"><img src="/media/rail-6.svg" alt="" width="48" height="34" /></a>
+    <nav aria-label="Navigation principale">
+      <a href="#agence">L’agence</a>
+      <a href="#projets">Projets</a>
+      <a href="#expertises">Expertises</a>
+    </nav>
+    <a class="contact-top" href={contact}>Contact <span aria-hidden="true">↗</span></a>
+  </header>
+  </div>}
+
+  <main id="contenu">
+    {billes ? <LogoBillesHero {cases} {immersive} {navigation} /> : figma ? <FigmaHero /> : <div class="hero-stage">
+    <section class="hero shell" id="accueil" aria-labelledby="titre">
+      <div class="hero-intro">
+        <h1 id="titre">Le digital<br />se construit<br />ensemble<span>.</span></h1>
+        <p class="hero-offer">Nous concevons et développons des sites de marque et des plateformes sur mesure, en pensant leur visibilité dès le départ.</p>
+        <a class="button" href={contact}>Parlons de votre projet <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="cloud">
+        <svg class="cloud-fallback" viewBox="0 0 48 34" aria-hidden="true">
+          <defs><pattern id="grid-points" width=".7" height=".7" patternUnits="userSpaceOnUse"><circle cx=".35" cy=".35" r=".19" fill="#171717" /></pattern></defs>
+          <path fill="url(#grid-points)" fill-rule="evenodd" d="M23.3987 27.6825H10.7121L8.6809 33.6185H0L12.3008 0H21.8895L34.1903 33.6185H25.4299L23.3987 27.6825ZM21.2654 21.3538L17.0554 9.04422L12.8908 21.3538H21.2654Z" />
+          <circle cx="42.5" cy="29.5" r="4.3" fill="url(#grid-points)" />
+        </svg>
+        <canvas aria-hidden="true"></canvas>
+      </figure>
+      <aside class="hero-agency">
+        <a class="eyebrow" href="#agence"><i></i> L’agence <span aria-hidden="true">↗</span></a>
+        <p>Agence digitale du groupe LMWR.</p>
+        <p class="agency-location">Nantes et Paris</p>
+      </aside>
+      <aside class="hero-disciplines">
+        <a class="eyebrow" href="#expertises"><i></i> Expertises <span aria-hidden="true">↗</span></a>
+        <div class="discipline-index">
+          <a href="#strategie">Stratégie</a><a href="#design">Design & UX</a><a href="#developpement">Développement</a><a href="#acquisition">Acquisition</a>
+        </div>
+      </aside>
+      <aside class="hero-case">
+        <p class="eyebrow"><i></i> À la une</p>
+        <a href={cases[0].url}>
+          <div class="case-thumb"><img src="/media/cases-figma/martinique.png" alt="" /><span aria-hidden="true">↗</span></div>
+          <h2>{cases[0].title}</h2>
+        </a>
+      </aside>
+      <div class="hero-bar"><span>Absolu · Groupe LMWR</span><a href="#agence">Défiler <span aria-hidden="true">↓</span></a><a href="#projets">Voir les projets <span aria-hidden="true">↗</span></a></div>
+    </section>
+    </div>
+
+    }
+    <div class:list={[immersive && "statement-sequence"]}>
+    <section class="statement shell" id="agence" aria-labelledby="statement-title">
+      <p class="eyebrow"><i></i> L’agence</p>
+      <h2 id="statement-title" class="statement-text" aria-label={statement}>
+        {immersive ? statementPhrases.map(phrase => (
+          <span class="statement-phrase" aria-hidden="true">{phrase.split(" ").map(word => <><span class="statement-token">{homepageV2 && word === "trouve." ? <>trouve<span class="statement-punctuation">.</span></> : word}</span>{" "}</>)}</span>
+        )) : statement.split(' ').map(word => <span aria-hidden="true" data-word>{word}{' '}</span>)}
+      </h2>
+      {immersive && <span class="statement-dot" aria-hidden="true"></span>}
+      {homepageV2 ? <div class="statement-caption"><HomepageCta href={agency}>Découvrir l’agence</HomepageCta></div> : <p class="statement-caption">Stratégie, design, développement et acquisition.</p>}
+    </section>
+
+    </div>
+    {!homepageV2 && <ProjectShowcase {cases} {billes} {immersive} {homepageV2} />}
+
+    <section class="skills shell" id="expertises" aria-labelledby="skills-title">
+      <div class="skills-panel">
+        <div class="skills-copy"><h2 id="skills-title">Ce que nous<br />faisons<span class={homepageV2 ? "expertises-point" : undefined}>.</span></h2><p>Des expertises qui avancent ensemble.</p>{homepageV2 ? <HomepageCta href={contact}>Parlons de votre projet</HomepageCta> : <a class={billes ? "circle-cta" : "text-link"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src="/media/hero-figma/hero-arrow.svg" alt="" width="24" height="24" /> : "↗"}</span>}Parlons de votre projet{!billes && <span aria-hidden="true">↗</span>}</a>}</div>
+        <div class="skills-list">
+          {expertise.map(({ id, name, description }, index) => (
+            <details id={id} name="absolu-expertise" open={index === 0}>
+              <summary>{name}<span aria-hidden="true"></span></summary>
+              <p>{description} {connections[id]}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {homepageV2 && <ProjectShowcase {cases} {billes} {immersive} {homepageV2} />}
+
+    <section class="trusted shell" id="references" aria-label={homepageV2 ? "Références clients" : undefined} aria-labelledby={homepageV2 ? undefined : "trusted-title"}>
+      {homepageV2 ? <slot name="client-references" /> : immersive ? <ClientReferences /> : <div class="trusted-panel">
+        <h2 id="trusted-title">Ils nous font<br />confiance<span>.</span></h2>
+        <figure class="client-quote">
+          <blockquote>« Des conseils avisés […] et une capacité à nous challenger avec des idées toujours pertinentes. »</blockquote>
+          <figcaption>Priscillia Goeury · Comité Martiniquais du Tourisme <a href={cases[0].url}>Lire le témoignage ↗</a></figcaption>
+        </figure>
+      </div>}
+    </section>
+    <slot name="before-footer" />
+  </main>
+
+  {homepageV2 ? <slot name="footer" /> : <footer class="footer" id="contact">
+    <div class="shell">
+      <div class="footer-main">
+        {immersive ? <div class="footer-copy">
+          <h2 class="footer-title" aria-label="Parlons de votre projet.">
+            Parlons de
+            <span class="footer-slot" aria-hidden="true">
+              <span class="footer-term">votre projet.</span>
+              <span class="footer-term">votre refonte.</span>
+              <span class="footer-term">votre prochain site.</span>
+            </span>
+          </h2>
+          <p>Un brief, une refonte en tête ou une question ?</p>
+        </div> : <div><h2>Parlons de<br />votre projet<span>.</span></h2><p>Un brief, une refonte en tête ou une question ?</p></div>}
+        <a class={billes ? "circle-cta" : "button"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src="/media/hero-figma/hero-arrow.svg" alt="" width="24" height="24" /> : "↗"}</span>}Contacter Absolu{!billes && <span aria-hidden="true">↗</span>}</a>
+      </div>
+      <div class="footer-bottom">
+        <a class="brand" href="#accueil" aria-label="Absolu, revenir en haut"><img src="/media/rail-6.svg" alt="" width="48" height="34" /></a>
+        <span>Nantes et Paris</span>
+        {!immersive && <a href={legal}>Mentions légales</a>}
+        <a href="#accueil">Retour en haut <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>}
+  <script>
+    import '../nuage';
+  </script>
+</body>
+</html>
+

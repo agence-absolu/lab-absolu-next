@@ -1,0 +1,140 @@
+---
+import '@fontsource-variable/geist';
+import './explorations.css';
+import { allProjects } from '../content';
+const work = [
+  { title: 'Martinique Tourisme', image: 'martinique.webp', url: allProjects + '/martinique-tourisme' },
+  { title: 'Parrot World', image: 'parrot-world.webp', url: allProjects + '/parrot-world' },
+  { title: 'Le Guérandais', image: 'guerandais.webp', url: allProjects + '/le-guerandais' },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Absolu — Explorations de l’accueil</title>
+</head>
+<body>
+  <header class="nav shell">
+    <a href="/" aria-label="Retour à l’accueil Absolu"><img src="/media/rail-6.svg" alt="" width="43" height="31" /></a>
+    <nav aria-label="Explorations">
+      <a href="#scene">La scène</a><a href="#inspection">L’inspection</a><a href="#index">L’index</a>
+    </nav>
+  </header>
+  <main>
+    <section class="scene" id="scene" aria-labelledby="titre">
+      <div class="stage shell">
+        <div class="scene-copy">
+          <h1 id="titre">Entrer dans<br />le projet.</h1>
+          <p>Martinique Tourisme</p>
+          <a class="action" href="#lecture">Défiler <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="paper-wall" aria-hidden="true"></div>
+        <figure class="scene-photo">
+          <img src="/media/martinique.webp" alt="Littoral martiniquais, vu depuis la mer" />
+        </figure>
+      </div>
+    </section>
+    <section class="read shell" id="lecture">
+      <h2>Donner envie de partir.<br />Préparer le voyage.</h2>
+      <p>Découvrez comment Absolu a repensé la présence digitale de Martinique Tourisme.</p>
+      <a href={work[0].url}>Voir le cas Martinique Tourisme ↗</a>
+    </section>
+
+    <section class="inspect shell" id="inspection" aria-labelledby="inspect-title">
+      <div class="split-head">
+        <h2 id="inspect-title">Voir les choix.</h2>
+        <button type="button" class="action" aria-pressed="false" aria-controls="reperes" data-toggle>Inspecter le visuel</button>
+      </div>
+      <div class="inspect-layout">
+        <div class="inspect-media">
+          <img src="/media/martinique-case.webp" alt="Page d’accueil Martinique Tourisme à l’écran" loading="lazy" />
+          <div class="pins" id="reperes" hidden>
+            <button type="button" class="pin pin-1" aria-pressed="true" data-detail="0" aria-label="Observer la photographie">1</button>
+            <button type="button" class="pin pin-2" aria-pressed="false" data-detail="1" aria-label="Observer le titre">2</button>
+          </div>
+        </div>
+        <aside class="inspection-note">
+          <h3 data-note-title>Martinique Tourisme</h3>
+          <p data-note>Activez l’inspection pour explorer le cadrage et la hiérarchie du titre.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="work shell" id="index" aria-labelledby="work-title">
+      <div class="split-head">
+        <h2 id="work-title">Les projets.</h2>
+        <a href={allProjects}>Tous les projets ↗</a>
+      </div>
+      <div class="work-layout">
+        <div class="work-list" role="group" aria-label="Sélectionner un aperçu">
+          {work.map((project, index) => (
+            <button type="button" data-work={index} aria-pressed={index === 0}>{project.title}</button>
+          ))}
+        </div>
+        <div class="work-deck">
+          {work.map((project, index) => (
+            <a href={project.url} class="work-frame" data-open={index} aria-current={index === 0 ? 'true' : undefined}>
+              <img src={`/media/${project.image}`} alt="" loading="lazy" />
+              <span>{project.title} ↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.matchMedia().add('(min-width: 760px) and (prefers-reduced-motion: no-preference)', () => {
+      const timeline = gsap.timeline({
+        scrollTrigger: { trigger: '.scene', start: 'top top', end: '+=75%', pin: '.stage', scrub: true, invalidateOnRefresh: true }
+      });
+      timeline
+        .to('.paper-wall', { xPercent: 28, rotation: 0, scale: .86, opacity: 0, duration: .8 }, 0)
+        .to('.scene-photo', { x: () => -window.innerWidth * .1, y: () => -window.innerHeight * .05, rotation: 0, scale: 1.21, duration: 1 }, 0)
+        .to('.scene-copy', { xPercent: -14, opacity: 0, duration: .5 }, 0);
+    });
+
+    const toggle = document.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const pins = document.querySelector<HTMLElement>('.pins')!;
+    const noteTitle = document.querySelector<HTMLElement>('[data-note-title]')!;
+    const note = document.querySelector<HTMLElement>('[data-note]')!;
+    const pinButtons = [...pins.querySelectorAll('button')];
+    const notes = [
+      ['Cadrage photographique', 'Le littoral occupe toute la largeur de l’écran. Le ponton trace une ligne vers la côte.'],
+      ['Hiérarchie du titre', 'Le nom de la destination est composé en capitales blanches, au centre du visuel.'],
+    ];
+    function showNote(index: number) {
+      pinButtons.forEach((button, current) => button.setAttribute('aria-pressed', String(current === index)));
+      [noteTitle.textContent, note.textContent] = notes[index];
+    }
+    toggle.addEventListener('click', () => {
+      const active = toggle.getAttribute('aria-pressed') === 'false';
+      toggle.setAttribute('aria-pressed', String(active));
+      pins.hidden = !active;
+      if (active) showNote(0);
+      else {
+        noteTitle.textContent = 'Martinique Tourisme';
+        note.textContent = 'Activez l’inspection pour explorer le cadrage et la hiérarchie du titre.';
+      }
+    });
+    pinButtons.forEach((button, index) => button.addEventListener('click', () => showNote(index)));
+
+    const selectors = [...document.querySelectorAll('[data-work]')];
+    const frames = [...document.querySelectorAll('[data-open]')];
+    function select(index: number) {
+      selectors.forEach((button, current) => button.setAttribute('aria-pressed', String(current === index)));
+      frames.forEach((frame, current) => {
+        if (current === index) frame.setAttribute('aria-current', 'true');
+        else frame.removeAttribute('aria-current');
+      });
+    }
+    selectors.forEach((button, index) => button.addEventListener('click', () => select(index)));
+    frames.forEach((frame, index) => frame.addEventListener('focus', () => select(index)));
+  </script>
+</body>
+</html>

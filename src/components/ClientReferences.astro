@@ -1,0 +1,23 @@
+---
+import { clients, martiniqueQuote, martiniqueAttribution } from './client-reference-data';
+---
+<div class="reference-band">
+  <h2 id="trusted-title">Ils nous font confiance.</h2>
+  <div class="client-strip" tabindex="0" role="region" aria-label="Logos des clients. Utilisez les flèches pour les faire défiler.">
+    {clients.map(({ id, name }) => id === 'martinique' ? (
+      <button type="button" class="client-logo" aria-label={name} aria-expanded="false" aria-controls="reference-martinique">
+        <img src={`/media/clients-lmwr/${id}.png`} alt="" loading="lazy" draggable="false" />
+      </button>
+    ) : (
+      <div class="client-logo"><img src={`/media/clients-lmwr/${id}.png`} alt={name} loading="lazy" draggable="false" /></div>
+    ))}
+  </div>
+  <div class="client-responses" aria-live="polite">
+    <article class="client-response" id="reference-martinique" hidden>
+      <figure><blockquote>{martiniqueQuote}</blockquote><figcaption>{martiniqueAttribution}</figcaption></figure>
+    </article>
+  </div>
+</div>
+<script>
+  import './client-references';
+</script>

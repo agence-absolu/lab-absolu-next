@@ -1,0 +1,69 @@
+---
+import HomepageCta from "./HomepageCta.astro";
+import './logo-billes.css';
+interface Props { immersive?: boolean; navigation?: { agency: string; expertise: string; contact: string; allProjects: string; legal: string }; cases: { title: string; image: string; prefix: string; name: string; url: string; label: string[] }[] }
+const { cases, immersive, navigation } = Astro.props;
+---
+  <header class="rail">
+    <a class="monogram" href={navigation ? "/" : "#accueil"} aria-label="Absolu, accueil">{immersive ? <img src={navigation ? "/media/homepage-v2/logo.svg" : "/media/hero-figma/rail-logo.svg"} alt="" width="48" height="34" /> : <>A<span>.</span></>}</a>
+    <nav aria-label="Navigation principale">
+      {!immersive && <a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/></svg>Accueil</a>}
+      <a href={navigation?.expertise ?? "#expertises"}>{immersive ? <img class="rail-icon" src={navigation ? "/media/homepage-v2/expertises.svg" : "/media/hero-figma/rail-expertises.svg"} alt="" width="16" height="16" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>}<span class="rail-label">Expertises</span></a>
+      <button type="button" id="project-menu-toggle" data-section="projets" aria-controls="project-menu" aria-expanded="false">{navigation && <img class="rail-icon folder-closed-icon" src="/media/homepage-v2/folder.svg" alt="" width="16" height="16" />}{immersive ? <img class:list={["rail-icon", navigation && "folder-open-icon"]} src={navigation ? "/media/homepage-v2/folder-open.svg" : "/media/hero-figma/rail-projets.svg"} alt="" width="16" height="16" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path class="folder-closed" d="M3 19V5h7l3 3h8v11z"/><path class="folder-open" d="M3 19V5h7l3 3h8v3M3 19l4-8h15l-4 8z"/></svg>}<span class="rail-label">Projets</span></button>
+      <a href={navigation?.agency ?? "#agence"}>{immersive ? <img class="rail-icon" src={navigation ? "/media/homepage-v2/agency.svg" : "/media/hero-figma/rail-agence.svg"} alt="" width="16" height="16" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 20v-3a6 6 0 0 1 12 0v3M4 11a4 4 0 0 0-2 4v3m18-7a4 4 0 0 1 2 4v3"/></svg>}<span class="rail-label">L’agence</span></a>
+      <a href={navigation?.contact ?? "#contact"}>{immersive ? <img class="rail-icon" src={navigation ? "/media/homepage-v2/contact.svg" : "/media/hero-figma/rail-contact.svg"} alt="" width="16" height="16" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17l-5 3 1-5a7 7 0 1 1 4 2zm9-8a6 6 0 0 1 3 9l1 3-4-1a6 6 0 0 1-5-2"/></svg>}<span class="rail-label">{immersive ? <>Parlons de<br />votre projet</> : "Parlons de votre projet"}</span></a>
+    </nav>
+    {(!immersive || navigation) && <a class="legal" href={navigation?.legal ?? "https://agence-absolu.com/mentions-legales"}>Mentions légales</a>}
+  </header>
+  <aside class="project-menu" id="project-menu" aria-labelledby="project-menu-title" hidden>
+    <h2 id="project-menu-title" tabindex="-1">Projets</h2>
+    <div class="project-menu-grid">
+      {[1, 3, 0, 2, 3, 1, 2, 0].map(index => {
+        const { title, image, prefix, name, url, label } = cases[index];
+        return (
+          <a class:list={["menu-case", index === 1 && "menu-case-arcs", index === 3 && "menu-case-diager"]} href={url} aria-label={title}>
+            <img src={index === 1 ? "/media/hero-figma/arcs.webp" : index === 3 ? "/media/cases-figma/diager-photo.webp" : `/media/cases-figma/${image}`} alt="" loading="lazy" />
+            <span class="card-tag">Refonte site</span>
+            <div class="menu-case-bottom"><strong>{prefix && <span>{prefix}</span>}{index === 3 ? name : <em>{name}</em>}</strong>
+            {(immersive || index === 1) && <span class="menu-case-caption"><span>{label[0]}<br />{label[1]}</span><img src="/media/cases-figma/arrow.svg" alt="" width="16" height="16" /></span>}</div>
+          </a>
+        );
+      })}
+    </div>
+  </aside>
+    <div class:list={[immersive && "hero-sequence"]} id={immersive ? "accueil" : undefined}>
+    <section class="hero shell" id={immersive ? undefined : "accueil"} aria-labelledby="titre">
+      <div class="hero-copy">
+        <h1 id="titre" class="hero-logo">
+          <img src="/media/hero-figma/logo-billes.svg" width="1267" height="272" alt="Absolu">
+          <canvas class="logo-intro" aria-hidden="true" hidden></canvas>
+        </h1>
+        {navigation ? <div class="v2-intro"><p>Agence digitale à Nantes, nous concevons et développons des sites web et des plateformes qui associent expériences digitales et performances de marque.</p><HomepageCta href={navigation.contact}>Parlons de votre projet</HomepageCta></div> : <p>Des expériences digitales singulières, conçues<br class="hero-copy-break"> pour vos ambitions et pensées pour performer.</p>}
+      </div>
+      <div class="hero-art">
+        <p class="coordinates">47.2184° N<br>1.5536° W<br>NANTES</p>
+        <ul class="hero-services" aria-label="Nos métiers">
+          <li><a href="#strategie"><span aria-hidden="true">↗</span>Stratégie</a></li><li><a href="#design"><span aria-hidden="true">↗</span>Design</a></li>
+          <li><a href="#developpement"><span aria-hidden="true">↗</span>Développement</a></li><li><a href="#acquisition"><span aria-hidden="true">↗</span>Performance</a></li>
+        </ul>
+        <div class="featured">
+          {navigation ? <HomepageCta href={navigation.allProjects} variant="tab">Tous nos projets</HomepageCta> : <a class="hero-arrow" href="#projets" aria-label="Ouvrir le panneau Projets"><img src="/media/hero-figma/hero-arrow.svg" alt="" width="40" height="40" /></a>}
+          <div class="magnet">
+            <a class="project-card featured-card" href={cases[1].url}><span class="case-transition-media"><img src="/media/hero-figma/arcs.webp" alt=""></span><span class="card-tag">Refonte site</span><strong aria-label="Les Arcs">Les<br><em>Arcs</em></strong><span class="featured-caption">Plateforme &amp;<br> expérience territoriale <span aria-hidden="true">{navigation ? <img src="/media/homepage-v2/case-open.svg" width="14" height="14" alt="" /> : "↗"}</span></span></a>
+            <a class="project-card featured-card" href="https://agence-absolu.com/projets/martinique-tourisme" hidden><img src="/media/cases-figma/martinique.png" alt="" loading="lazy"><span class="card-tag">Refonte site</span><strong>La<br><em>Martinique</em></strong><span>Valorisation de la destination &amp; expérience digitale</span></a>
+            <a class="project-card featured-card" href="https://agence-absolu.com/projets/le-guerandais" hidden><img src="/media/cases-figma/guerandais.png" alt="" loading="lazy"><span class="card-tag">Refonte site</span><strong>Le<br><em>Guérandais</em></strong><span>Plateforme &amp; expérience territoriale</span></a>
+            <div class="featured-controls" aria-label="Projets à la une">
+              <button type="button" data-feature="-1" aria-label="Projet à la une précédent">{navigation ? <img src="/media/homepage-v2/case-prev.svg" width="19" height="18" alt="" /> : "←"}</button>
+              <button type="button" data-feature="1" aria-label="Projet à la une suivant">{navigation ? <img src="/media/homepage-v2/case-next.svg" width="19" height="18" alt="" /> : "→"}</button>
+            </div>
+          </div>
+          <span class="sr-only" id="featured-status" aria-live="polite"></span>
+        </div>
+      </div>
+      {immersive && <div class="portal-dot" aria-hidden="true"></div>}
+    </section>
+    </div>
+
+<script>
+  import './logo-billes';
+</script>

@@ -1,0 +1,139 @@
+.homepage-v2.logo-billes-page.immersive-page .contact-footer-v2 {
+  container-type: inline-size;
+  --footer-pair-size: min(20.14cqw, 38svh);
+  --footer-pair-offset: min(19.03cqw, 36svh);
+  --footer-art-top: clamp(24px, 24%, calc(96% - var(--footer-pair-size) - var(--footer-pair-offset)));
+  position: relative;
+  min-height: max(100svh, 570px);
+  padding: 0;
+  overflow: clip;
+  isolation: isolate;
+  background-color: #1e1e1e;
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 5%) 1px, transparent 2px),
+    linear-gradient(to right, rgb(255 255 255 / 3%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 3%) 1px, transparent 1px);
+  background-size: 6.6667vw 6.6667vw;
+  background-position: -6px -7px, 2.85vw 0, 0 2.85vw;
+  color: #fff;
+}
+.contact-footer-mark {
+  position: absolute;
+  top: var(--footer-art-top);
+  left: 9.51%;
+  width: 87.99%;
+  aspect-ratio: 1267 / 272.125;
+}
+.contact-footer-mark canvas {
+  position: absolute;
+  inset: -18% -3%;
+  width: 106%;
+  height: 136%;
+  pointer-events: none;
+}
+.contact-footer-mark.has-particles > img { opacity: 0; }
+.contact-footer-location {
+  position: absolute;
+  top: 10.37%;
+  right: 11.08%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 400 clamp(10px, .972vw, 14px)/1.33 'Instrument Sans', sans-serif;
+  white-space: nowrap;
+}
+.contact-footer-location img { width: 33.5px; height: 33.5px; }
+.contact-footer-pair {
+  position: absolute;
+  top: calc(var(--footer-art-top) + var(--footer-pair-offset));
+  left: 42.64%;
+  width: var(--footer-pair-size);
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.contact-footer-portrait {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: clamp(14px, 2cqw, 28px);
+  overflow: clip;
+  pointer-events: none;
+}
+.contact-footer-portrait-stage {
+  position: absolute;
+  inset: 0;
+  background: var(--portrait-bg);
+  overflow: clip;
+}
+.contact-footer-portrait-stage img {
+  position: absolute;
+  top: var(--portrait-top);
+  left: calc(50% + var(--portrait-shift));
+  width: auto;
+  height: var(--portrait-height);
+  aspect-ratio: var(--portrait-ratio, 1);
+  max-width: none;
+  object-fit: cover;
+  transform: translateX(-50%);
+}
+.contact-footer-actions {
+  position: absolute;
+  z-index: 1;
+  top: -26.55%;
+  left: 50%;
+  width: 65.2%;
+}
+.homepage-v2.logo-billes-page.immersive-page .contact-footer-v2 .contact-footer-link {
+  display: block;
+  width: 100%;
+  min-height: clamp(42px, 4.5cqw, 65px);
+  color: #171717;
+  text-align: center;
+  font: 650 clamp(15px, 1.8cqw, 26px)/.93 'Instrument Sans', sans-serif;
+}
+.contact-footer-link > span {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: clamp(10px, 1.1cqw, 16px) 8px clamp(36px, 7.45cqw, 108px);
+  border-radius: clamp(12px, 1.5cqw, 22px);
+  background: #e8ff00;
+  pointer-events: none;
+}
+.contact-footer-v2 .contact-footer-nav {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--footer-art-top) + var(--footer-pair-offset) + 6.95cqw);
+  left: 72.8%;
+  display: grid;
+  gap: 6px;
+  font: 500 14px/1.5 Poppins, sans-serif;
+}
+.contact-footer-nav a:hover,
+.contact-footer-legal:hover { text-decoration: underline; }
+.contact-footer-v2 .contact-footer-legal {
+  position: absolute;
+  z-index: 1;
+  bottom: 2.8%;
+  left: max(1.94%, calc(var(--rail) + 22px));
+  font: 500 10px/1.5 Poppins, sans-serif;
+}
+.homepage-v2.immersive-page .rail { z-index: 40; }
+.homepage-v2.immersive-page .project-menu { z-index: 39; }
+
+@media (max-width: 760px) {
+  .homepage-v2.logo-billes-page.immersive-page .contact-footer-v2 {
+    min-height: max(100svh, 575px);
+    --footer-art-top: 30%;
+    --footer-pair-size: 41cqw;
+    --footer-pair-offset: 32cqw;
+  }
+  .contact-footer-mark { left: 17%; width: 79%; }
+  .contact-footer-location { top: 8%; right: 5%; }
+  .contact-footer-location img { width: 23px; height: 23px; }
+  .contact-footer-pair { left: 18%; }
+  .contact-footer-actions { left: 54%; top: -31%; width: max(110px, 69%); }
+  .contact-footer-v2 .contact-footer-link { font-size: 15px; }
+  .contact-footer-v2 .contact-footer-nav { left: 65%; font-size: 11px; }
+  .contact-footer-v2 .contact-footer-legal { left: max(5%, 65px); }
+}
+.homepage-v2[data-in-footer] .rail .legal { visibility: hidden; }

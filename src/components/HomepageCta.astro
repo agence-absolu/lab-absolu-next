@@ -1,0 +1,15 @@
+---
+interface Props {
+  href: string;
+  variant?: 'pill' | 'tab';
+}
+const { href, variant = 'pill' } = Astro.props;
+---
+<a href={href} class:list={['v2-cta', 'v2-cta--' + variant]}>
+  <span class="v2-cta-face">
+    <span><slot /></span>
+    <span class="v2-cta-icon" aria-hidden="true">
+      <img src="/media/homepage-v2/case-open.svg" alt="" width="14" height="14" />
+    </span>
+  </span>
+</a>

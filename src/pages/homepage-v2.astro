@@ -1,0 +1,25 @@
+---
+import NuagePage from '../components/NuagePage.astro';
+import ContactFooterV2 from '../components/ContactFooterV2.astro';
+import ClientReferencesV2 from '../components/ClientReferencesV2.astro';
+import '../components/immersive.css';
+import '../components/homepage-v2.css';
+---
+<NuagePage billes immersive homepageV2>
+  <ClientReferencesV2 slot="client-references" />
+  <ContactFooterV2 slot="footer" />
+  <section class="v2-faq skills shell" slot="before-footer" aria-labelledby="faq-title">
+    <div class="skills-panel">
+      <h2 id="faq-title" aria-label="Vos questions.">Vos questions<span class="v2-faq-point" aria-hidden="true">.</span></h2>
+      <div class="skills-list">
+        <details><summary>Quels types de projets accompagne Absolu&#8239;?<span aria-hidden="true"></span></summary><p>Nous concevons et développons des sites de marque et des plateformes. Nous intervenons aussi sur des refontes et des pages de lancement.</p></details>
+        <details><summary>Comment se déroule un projet avec l’agence&#8239;?<span aria-hidden="true"></span></summary><p>Dès le brief, nous définissons ensemble ce que votre site doit raconter, comment vos publics vont l’utiliser et comment ils vont le trouver.</p></details>
+        <details><summary>Quelles expertises peuvent intervenir sur un projet&#8239;?<span aria-hidden="true"></span></summary><p>Selon les besoins, le projet peut mobiliser la stratégie digitale, les contenus, le design, le développement, l’acquisition et l’innovation.</p></details>
+      </div>
+    </div>
+  </section>
+</NuagePage>
+<script>
+  import '../components/immersive';
+  import '../components/homepage-v2';
+</script>

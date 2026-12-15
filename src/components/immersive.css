@@ -1,0 +1,409 @@
+@font-face {
+  font-family:'Instrument Sans';
+  src:url('/fonts/absolu/instrument-sans.woff2') format('woff2');
+  font-style:normal;
+  font-weight:400 700;
+  font-display:swap;
+}
+.logo-billes-page.immersive-page { --font:'Instrument Sans',sans-serif; --display:Poppins,sans-serif }
+.logo-billes-page.immersive-page :is(.statement-text,.section-head h2,.skills h2,.trusted h2) {
+  font-family:Poppins,sans-serif;
+  font-weight:600;
+}
+.logo-billes-page.immersive-page .hero-sequence { position:relative }
+.logo-billes-page.immersive-page .portal-dot { display:none }
+.logo-billes-page.immersive-page .hero-sequence > .hero { z-index:1 }
+.logo-billes-page.immersive-page .circle-cta > span img { width:24px;height:24px }
+.logo-billes-page.immersive-page .circle-cta:hover > span img { filter:invert(1) }
+.logo-billes-page.immersive-page .footer,
+.logo-billes-page.immersive-page .footer h2,
+.logo-billes-page.immersive-page .footer h2 span,
+.logo-billes-page.immersive-page .footer a { color:#fff }
+.logo-billes-page.immersive-page .footer { background:var(--blue) }
+.logo-billes-page.immersive-page .statement { padding-top:clamp(70px,8vw,130px) }
+.logo-billes-page.immersive-page .statement-text {
+  font-size:clamp(28px,3.8vw,56px);
+  letter-spacing:-.042em;
+  line-height:1.04;
+}
+.logo-billes-page.immersive-page .project-handoff {
+  position:relative;display:grid;align-content:end;overflow:clip;isolation:isolate;
+  min-height:clamp(240px,45vw,580px);margin:0 auto 30px;padding:clamp(20px,4vw,64px);
+  max-width:1140px;border-radius:20px;background:#1a2934;color:white;
+}
+.logo-billes-page.immersive-page .project-handoff > img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+}
+.logo-billes-page.immersive-page .project-handoff::after {
+  content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 35%,#061824bb);
+}
+.logo-billes-page.immersive-page .handoff-title { font:600 clamp(38px,7vw,107px)/.78 Poppins,sans-serif;letter-spacing:-.08em }
+.logo-billes-page.immersive-page .handoff-title em { display:block;font:italic 400 1.25em/.8 'Instrument Serif',serif }
+.logo-billes-page.immersive-page .immersive-cursor { display:none }
+@media (prefers-reduced-motion:no-preference) {
+  .logo-billes-page.immersive-page.is-immersive .hero-sequence::after { content:"";display:block;height:clamp(210px,46svh,490px) }
+  .logo-billes-page.immersive-page.is-immersive .statement > * { pointer-events:auto }
+  .logo-billes-page.immersive-page.is-immersive .hero-sequence > .hero { position:sticky;top:0;min-height:100svh }
+  .logo-billes-page.immersive-page.is-immersive .portal-dot {
+    display:block;position:absolute;top:0;left:0;z-index:8;pointer-events:none;
+    width:10px;height:10px;border-radius:50%;background:#faf8f5;visibility:hidden;
+  }
+  .logo-billes-page.immersive-page.is-immersive .skills-panel { position:relative }
+  .logo-billes-page.immersive-page.is-immersive .skills-panel::before {
+    content:"";position:absolute;top:-1px;left:0;right:0;height:2px;
+    background:#3e78ff;transform:scaleX(var(--expertise-progress,0));transform-origin:left;
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .logo-billes-page.immersive-page.has-dot-cursor main { cursor:none }
+  .logo-billes-page.immersive-page.has-dot-cursor main :is(a,button,summary) { cursor:none }
+  .logo-billes-page.immersive-page .immersive-cursor {
+    display:block;position:fixed;inset:0 auto auto 0;z-index:30;
+    width:12px;height:12px;background:white;border-radius:50%;
+    mix-blend-mode:difference;pointer-events:none;visibility:hidden;
+  }
+}
+@media (max-width:760px) {
+  .logo-billes-page.immersive-page.is-immersive .statement > * { pointer-events:auto }
+  .logo-billes-page.immersive-page.is-immersive .hero-sequence > .hero { align-content:start }
+  .logo-billes-page.immersive-page .statement { padding-top:clamp(70px,8vw,130px) }
+.logo-billes-page.immersive-page .statement-text { font-size:clamp(24px,6.9vw,45px) }
+  .logo-billes-page.immersive-page .project-handoff { border-radius:14px }
+}
+.logo-billes-page.immersive-page .portal-dot { pointer-events:none }
+.logo-billes-page.immersive-page .statement-phrase { display:block }
+.logo-billes-page.immersive-page .statement-phrase:first-child { font-weight:650 }
+.logo-billes-page.immersive-page .case-target { display:block;min-width:0 }
+.logo-billes-page.immersive-page .case-target .figma-case { width:100% }
+.logo-billes-page.immersive-page .circle-cta > span {
+  position:relative;isolation:isolate;overflow:clip;
+}
+.logo-billes-page.immersive-page .circle-cta > span::before {
+  content:"";position:absolute;inset:0;z-index:-1;background:#171717;border-radius:50%;
+  scale:0;transition:scale .32s cubic-bezier(.22,.72,.24,1);
+}
+.logo-billes-page.immersive-page .circle-cta:hover > span { background:transparent;color:#171717 }
+.logo-billes-page.immersive-page .circle-cta:hover > span img { filter:none }
+.logo-billes-page.immersive-page .circle-cta > span.cursor-docked::before,
+.logo-billes-page.immersive-page .circle-cta:focus-visible > span::before { scale:1.04 }
+.logo-billes-page.immersive-page .circle-cta > span.cursor-docked,
+.logo-billes-page.immersive-page .circle-cta:focus-visible > span { color:white;border-color:#171717 }
+.logo-billes-page.immersive-page .circle-cta > span.cursor-docked img,
+.logo-billes-page.immersive-page .circle-cta:focus-visible > span img { filter:invert(1) }
+.logo-billes-page.immersive-page.has-dot-cursor .footer,
+.logo-billes-page.immersive-page.has-dot-cursor .footer :is(a,button) { cursor:none }
+.logo-billes-page.immersive-page .footer .footer-main { display:grid;align-items:start;gap:26px }
+.logo-billes-page.immersive-page .footer .footer-title {
+  color:#fff;font:600 clamp(38px,7vw,114px)/.98 Poppins,sans-serif;
+  letter-spacing:-.052em;
+}
+.logo-billes-page.immersive-page .footer .footer-copy,
+.logo-billes-page.immersive-page .footer .footer-title span,
+.logo-billes-page.immersive-page .footer .footer-bottom,
+.logo-billes-page.immersive-page .footer .circle-cta { color:#fff }
+.logo-billes-page.immersive-page .footer .circle-cta > span.cursor-docked,
+.logo-billes-page.immersive-page .footer .circle-cta:focus-visible > span { color:white }
+.logo-billes-page.immersive-page .footer-slot {
+  display:grid;isolation:isolate;overflow:clip;
+  font:italic 400 1.15em/.85 'Instrument Serif',serif;padding:.09em 0 .14em;
+}
+.logo-billes-page.immersive-page .footer-term {
+  display:flex;align-items:center;gap:.22em;grid-area:1/1;
+}
+.logo-billes-page.immersive-page .footer-term:not(:first-child) { opacity:0 }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .logo-billes-page.immersive-page .projects .case-target :is(.figma-case,.figma-case:hover) {
+    transform:translate(var(--case-x,0),var(--case-y,0));
+    transition:transform .28s cubic-bezier(.22,.72,.24,1);
+  }
+}
+@media(max-width:760px) {
+  .logo-billes-page.immersive-page .statement-phrase + .statement-phrase { margin-top:.12em }
+  .logo-billes-page.immersive-page .footer .footer-title { font-size:clamp(31px,8vw,60px) }
+}
+@media(prefers-reduced-motion:reduce) {
+  .logo-billes-page.immersive-page .footer-term:not(:first-child) { display:none }
+}
+
+.logo-billes-page.immersive-page .footer .footer-bottom,
+.logo-billes-page.immersive-page .footer .footer-main p,
+.logo-billes-page.immersive-page .footer .circle-cta {
+  font:700 19px/1.26 'Instrument Sans',sans-serif;
+}
+.logo-billes-page.immersive-page .footer .footer-bottom { border-color:#fff9 }
+.logo-billes-page.immersive-page .footer .footer-bottom img,
+.logo-billes-page.immersive-page .footer .circle-cta > span img,
+.logo-billes-page.immersive-page .footer .circle-cta:hover > span img { filter:brightness(0) invert(1) }
+.logo-billes-page.immersive-page .footer .circle-cta:hover > span,
+.logo-billes-page.immersive-page .footer .circle-cta > span.cursor-docked,
+.logo-billes-page.immersive-page .footer .circle-cta:focus-visible > span { border-color:white;color:white }
+.logo-billes-page.immersive-page .footer :focus-visible { outline-color:white }@media(min-width:1000px) {
+  .logo-billes-page.immersive-page .footer .footer-main { grid-template-columns:minmax(0,1fr) auto;align-items:end }
+  .logo-billes-page.immersive-page .footer .footer-main .circle-cta { margin-bottom:.3em }
+}
+.logo-billes-page.immersive-page .rail {
+  background:rgb(250 248 245 / .7);
+  backdrop-filter:blur(20px);
+}
+.logo-billes-page.immersive-page .rail nav :is(a,button) {
+  position:relative;
+  display:grid;
+  min-height:48px;
+}
+.logo-billes-page.immersive-page .rail .rail-label {
+  position:absolute;left:calc(100% + 13px);top:50%;
+  z-index:1;pointer-events:none;white-space:nowrap;transform:translate(4px,-50%);
+  background:#171717;color:#fff;padding:7px 10px;border-radius:6px;
+  opacity:0;font:500 13px/1.1 'Instrument Sans',sans-serif;
+  transition:opacity .15s,transform .15s;
+}
+.logo-billes-page.immersive-page .rail :is(a,button):focus-visible .rail-label {
+  opacity:1;
+}
+@media (hover:hover) {
+  .logo-billes-page.immersive-page .rail :is(a,button):hover .rail-label {
+    opacity:1;
+  }
+}
+.logo-billes-page.immersive-page .hero .featured .hero-arrow {
+  width:25.17%;height:auto;aspect-ratio:1;top:auto;
+  bottom:calc(100% - 5.7cqw);left:64.58%;
+  border-radius:1.4cqw;padding:.8cqw;z-index:0;
+  background:#e8ff00;
+}
+.logo-billes-page.immersive-page .hero .featured .magnet { position:relative;z-index:1 }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .logo-billes-page.immersive-page .featured .magnet {
+    transform:translate(var(--hero-x,0),var(--hero-y,0));
+    transition:transform .28s cubic-bezier(.22,.72,.24,1);
+  }
+  .logo-billes-page.immersive-page .hero .featured .hero-arrow {
+    transform:translate(var(--yellow-x,0px),var(--yellow-y,0px));
+    transition:transform .36s cubic-bezier(.22,.72,.24,1);
+  }
+}
+.logo-billes-page.immersive-page .statement-dot { display:none }
+.logo-billes-page.immersive-page .statement-phrase { display:inline }
+.logo-billes-page.immersive-page .statement-text, .logo-billes-page.immersive-page .statement-phrase:first-child { font-weight:500 }
+.logo-billes-page.immersive-page .statement-token { display:inline-block;white-space:nowrap }
+.logo-billes-page.immersive-page .is-read { opacity:1 }
+.logo-billes-page.immersive-page.is-immersive .statement-dot {
+  display:block;position:absolute;inset:0 auto auto 0;
+  width:9px;height:9px;pointer-events:none;border-radius:50%;background:#3e78ff;
+}
+.logo-billes-page.immersive-page.is-immersive .statement-token:not(.is-read) { opacity:0 }
+.logo-billes-page.immersive-page .project-handoff {
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.logo-billes-page.immersive-page .project-handoff .case-category { position:relative;z-index:1 }
+.logo-billes-page.immersive-page .handoff-meta { display:flex;justify-content:space-between;align-items:end;gap:12px;font-size:clamp(14px,1.35vw,21px);line-height:1.12 }
+.logo-billes-page.immersive-page .handoff-meta img { flex:none;width:24px;height:24px }
+@media (max-width:760px) {
+  .logo-billes-page.immersive-page .hero .featured .hero-arrow {
+    width:64px;bottom:calc(100% - 25px);left:auto;right:13px;
+    border-radius:12px;padding:8px;
+  }
+}
+
+.logo-billes-page.immersive-page { background:#faf8f5 }
+.logo-billes-page.immersive-page :is(.skills-panel,.trusted-panel) { background:#faf8f5 }
+.logo-billes-page.immersive-page .rail .monogram img { width:48px;height:auto }
+.logo-billes-page.immersive-page .rail .rail-icon { width:16px;height:16px;transition:transform .23s ease }
+.logo-billes-page.immersive-page .rail .rail-label {
+  top:calc(50% + 5px);left:50%;max-width:100%;
+  color:#171717;background:transparent;
+  padding:0 2px;white-space:normal;text-align:center;
+  font:500 10px/1.07 Poppins,sans-serif;
+  transform:translate(-50%,3px);
+}
+.logo-billes-page.immersive-page .rail nav :is(a,button)[aria-current] { background:#3e78ff25 }
+.logo-billes-page.immersive-page .rail :focus-visible .rail-icon { transform:translateY(-8px) }
+.logo-billes-page.immersive-page .rail :focus-visible .rail-label { transform:translate(-50%,0) }
+.logo-billes-page.immersive-page .case-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.logo-billes-page.immersive-page .handoff-meta small {
+  display:block;margin-top:12px;max-width:37ch;
+  font:500 clamp(13px,1.1vw,17px)/1.3 'Instrument Sans',sans-serif;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .logo-billes-page.immersive-page.is-immersive .statement-sequence {
+    position:relative;z-index:2;margin-top:-100svh;
+    pointer-events:none;
+  }
+  .logo-billes-page.immersive-page.is-immersive .statement-sequence::after {
+    content:"";display:block;height:clamp(520px,112svh,1180px);
+  }
+  .logo-billes-page.immersive-page.is-immersive .statement {
+    position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;min-height:100svh;padding-block:38px;pointer-events:none;
+  }
+  .logo-billes-page.immersive-page .statement-token { transition:opacity .16s linear }
+}
+@media (hover:hover) {
+  .logo-billes-page.immersive-page .rail :hover > .rail-icon { transform:translateY(-8px) }
+  .logo-billes-page.immersive-page .rail :hover > .rail-label { transform:translate(-50%,0) }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .logo-billes-page.immersive-page .handoff-track .project-handoff {
+    translate:var(--case-x,0) var(--case-y,0);
+    transition:translate .28s cubic-bezier(.22,.72,.24,1);
+  }
+}
+@media (max-width:760px) {
+  .logo-billes-page.immersive-page .rail .monogram img { width:30px }
+  .logo-billes-page.immersive-page .rail .rail-label { font-size:8px }
+}
+@media (max-width:700px) {
+  .logo-billes-page.immersive-page .case-grid { grid-template-columns:1fr }
+}
+.logo-billes-page.immersive-page .statement { padding-left:max(calc(var(--rail) + 22px), var(--gutter)) }
+.logo-billes-page.immersive-page.is-immersive .statement-sequence:not(.is-reading-ready) { visibility:hidden }
+.logo-billes-page.immersive-page.is-immersive .statement-sequence:not(.reading-complete) .statement-caption { opacity:0 }
+@media (max-width:760px) {
+  .logo-billes-page.immersive-page .statement { padding-left:65px }
+}
+
+.logo-billes-page.immersive-page ::selection { background:#000;color:#e8ff00;text-shadow:none }
+.logo-billes-page.immersive-page .hero-logo .logo-intro {
+  inset:-166px;width:calc(100% + 332px);height:calc(100% + 332px);
+}
+.logo-billes-page.immersive-page .rail nav :is(a,button) {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:4px 1px; min-height:52px;
+}
+.logo-billes-page.immersive-page .rail .rail-label {
+  position:static;transform:translateY(3px);width:100%;max-width:none;
+  min-height:2.14em;padding:0;
+}
+.logo-billes-page.immersive-page .rail .rail-icon { transform:translateY(8px) }
+.logo-billes-page.immersive-page .rail :focus-visible .rail-icon { transform:none }
+.logo-billes-page.immersive-page .rail :focus-visible .rail-label { transform:none }
+@media(hover:hover) {
+  .logo-billes-page.immersive-page .rail :hover > .rail-icon,
+  .logo-billes-page.immersive-page .rail :hover > .rail-label { transform:none }
+}
+
+.logo-billes-page.immersive-page .footer-slot {
+  margin-top:-.04em;padding-top:.03em;padding-bottom:.11em;
+}
+.logo-billes-page.immersive-page .project-menu {
+  scrollbar-width:thin;scrollbar-color:#506480 transparent;
+}
+.logo-billes-page.immersive-page .project-menu::-webkit-scrollbar { width:5px }
+.logo-billes-page.immersive-page .project-menu::-webkit-scrollbar-thumb {
+  border-radius:12px;background:#506480;
+}
+.logo-billes-page.immersive-page .project-menu-grid .menu-case {
+  aspect-ratio:1;display:grid;grid-template-rows:auto 1fr auto;
+  gap:clamp(7px,1vw,12px);padding:clamp(10px,1.3vw,20px);
+}
+.logo-billes-page.immersive-page .menu-case strong { align-self:center }
+.logo-billes-page.immersive-page .menu-case-caption {
+  display:flex;justify-content:space-between;align-items:end;gap:4px;min-height:2.2em;
+}
+.logo-billes-page.immersive-page .menu-case-caption > img {
+  position:static;z-index:auto;width:16px;height:16px;flex:none;object-fit:contain;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .logo-billes-page.immersive-page .menu-case > img,
+  .logo-billes-page.immersive-page .menu-case-caption > img {
+    transition:transform .32s cubic-bezier(.22,.72,.24,1);
+  }
+  .logo-billes-page.immersive-page .menu-case:hover > img { transform:scale(1.045) }
+  .logo-billes-page.immersive-page .menu-case:hover .menu-case-caption > img { transform:translate(2px,-2px) }
+}
+@media(max-width:760px) {
+  .logo-billes-page.immersive-page .project-menu-grid .menu-case {
+    aspect-ratio:auto;min-height:150px;
+  }
+}
+
+.logo-billes-page.immersive-page .reference-band {
+  max-width:1140px;margin-inline:auto;
+}
+.logo-billes-page.immersive-page .reference-band h2 {
+  margin-block:0 clamp(25px,4vw,55px);
+  font-size:clamp(36px,6vw,86px);
+}
+.logo-billes-page.immersive-page .client-strip {
+  display:flex;width:100%;overflow-x:auto;border-block:1px solid #17171728;
+  scrollbar-width:thin;scrollbar-color:#777 transparent;
+}
+.logo-billes-page.immersive-page .client-logo {
+  display:grid;place-items:center;flex:0 0 clamp(124px,15.5vw,220px);
+  aspect-ratio:1.75;padding:20px;border:0;border-bottom:2px solid transparent;
+  background:transparent;
+}
+.logo-billes-page.immersive-page .client-logo img {
+  width:100%;height:100%;max-height:68px;object-fit:contain;
+}
+.logo-billes-page.immersive-page .client-logo-tonal img { filter:brightness(0) }
+.logo-billes-page.immersive-page .client-logo[aria-pressed=true] {
+  border-color:#3e78ff;background:#3e78ff0a;
+}
+.logo-billes-page.immersive-page .client-logo:focus-visible { outline-offset:-4px }
+.logo-billes-page.immersive-page .client-responses { display:grid }
+.logo-billes-page.immersive-page .client-response {
+  grid-area:1/1;min-height:220px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:18px;padding:clamp(15px,3vw,42px) 0;
+}
+.logo-billes-page.immersive-page .client-response :is(blockquote,h3) {
+  margin:0;font:500 clamp(20px,3vw,39px)/1.08 'Instrument Sans',sans-serif;
+  letter-spacing:-.035em;
+}
+.logo-billes-page.immersive-page .client-response figure { max-width:min(100%,720px) }
+.logo-billes-page.immersive-page .client-response :is(figcaption,p) { margin-top:12px }
+@media(max-width:760px) {
+  .logo-billes-page.immersive-page .client-response { min-height:285px }
+}
+
+.logo-billes-page.immersive-page .handoff-track { position:relative;z-index:3 }
+.logo-billes-page.immersive-page.is-immersive .project-handoff { background:#3e78ff }
+.logo-billes-page.immersive-page.is-immersive .project-handoff::after { opacity:var(--handoff-shade,0) }
+.logo-billes-page.immersive-page .project-menu-grid .menu-case {
+  grid-template-rows:auto 1fr;
+}
+.logo-billes-page.immersive-page .menu-case-bottom {
+  display:grid;gap:14px;align-self:end;
+}
+
+.logo-billes-page.immersive-page .rail nav :is(a,button) {
+  display:grid;grid-template-rows:16px 21px;align-content:center;
+  justify-items:center;gap:4px;padding-block:0;min-height:54px;
+}
+.logo-billes-page.immersive-page .rail .rail-icon { transform:translateY(12.5px) }
+.logo-billes-page.immersive-page .rail .rail-label {
+  display:grid;align-content:center;min-height:0;
+  white-space:nowrap;transform:translateY(3px);
+}
+.logo-billes-page.immersive-page .rail :is(a,button):focus-visible .rail-icon,
+.logo-billes-page.immersive-page .rail :is(a,button):focus-visible .rail-label { transform:none }
+@media(hover:hover) {
+  .logo-billes-page.immersive-page .rail :is(a,button):hover .rail-icon,
+  .logo-billes-page.immersive-page .rail :is(a,button):hover .rail-label { transform:none }
+}
+
+.logo-billes-page.immersive-page .client-strip {
+  gap:20px;overflow-x:auto;border:0;scrollbar-width:none;cursor:grab;
+  user-select:none;overscroll-behavior-x:contain;
+}
+.logo-billes-page.immersive-page .client-strip::-webkit-scrollbar { display:none }
+.logo-billes-page.immersive-page .client-strip.is-dragging,
+.logo-billes-page.immersive-page .client-strip.is-dragging * { cursor:grabbing }
+.logo-billes-page.immersive-page .client-logo {
+  flex:0 0 clamp(104px,11vw,150px);aspect-ratio:1;
+  padding:15px;border:1px solid #fff6;border-radius:25px;background:#3e78ff;color:white;
+}
+.logo-billes-page.immersive-page .client-logo img { width:100%;height:auto;max-height:70px;object-fit:contain }
+.logo-billes-page.immersive-page .client-logo[aria-expanded=true] { border-color:#171717 }
+.logo-billes-page.immersive-page .client-responses { min-height:143px;display:grid;align-content:start }
+.logo-billes-page.immersive-page .client-response { min-height:0;padding:24px 0 0 }
+.logo-billes-page.immersive-page .client-response blockquote { font-size:clamp(19px,2.1vw,30px) }
+@media(max-width:760px) {
+  .logo-billes-page.immersive-page .client-strip { gap:12px }
+  .logo-billes-page.immersive-page .client-logo { border-radius:17px }
+  .logo-billes-page.immersive-page .client-responses { min-height:0 }
+  .logo-billes-page.immersive-page .menu-case-bottom { gap:8px }
+}
+.logo-billes-page.immersive-page :is(.projects,.skills,.trusted) h2 > span { color:inherit }
+.logo-billes-page.immersive-page .trusted { padding-bottom:clamp(46px,6vw,82px) }

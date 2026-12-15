@@ -1,0 +1,151 @@
+---
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource-variable/geist';
+import '../next.css';
+import { contact, legal, allProjects, expertise } from '../content';
+
+const cases = [
+  { title: 'Martinique Tourisme', image: 'martinique-case', cover: 'martinique', type: 'Territoire / Plateforme digitale', href: allProjects + '/martinique-tourisme' },
+  { title: 'Parrot World', image: 'parrot-world', cover: 'parrot-world', type: 'Loisirs / Expérience digitale', href: allProjects + '/parrot-world' },
+  { title: 'Le Guérandais', image: 'guerandais', cover: 'guerandais', type: 'Marque / Site et référencement', href: allProjects + '/le-guerandais' },
+  { title: 'Vins de Loire', image: 'vins-de-loire', cover: 'vins-de-loire', type: 'Territoire / Écosystème digital', href: allProjects + '/vins-de-loire' },
+];
+const number = (index: number) => String(index + 1).padStart(2, '0');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e9ebf2" />
+    <meta name="description" content="Absolu, agence digitale du groupe LMWR. Stratégie, design, développement et acquisition, au service de vos projets." />
+    <meta property="og:title" content="Absolu — Agence digitale du groupe LMWR" />
+    <meta property="og:description" content="Découvrez les projets et les expertises d’Absolu." />
+    <link rel="icon" type="image/svg+xml" href="/media/rail-6.svg" />
+    <title>Absolu — Agence digitale du groupe LMWR</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <header class="header shell" id="accueil">
+      <a class="brand" href="#accueil" aria-label="Absolu. Accueil">Absolu<span>.</span></a>
+      <nav aria-label="Navigation principale">
+        <a href="#projets">Projets</a>
+        <a href="#expertises">Expertises</a>
+        <a href="#agence">L’agence</a>
+      </nav>
+      <a class="contact-button" href={contact}>Parlons de votre projet <span aria-hidden="true">↗</span></a>
+    </header>
+    <main id="main">
+      <section class="opening" aria-labelledby="titre">
+        <picture class="scene" aria-hidden="true">
+          <source media="(max-width: 700px)" srcset="/media/atelier-absolu-mobile.webp" />
+          <img src="/media/atelier-absolu.webp" alt="" fetchpriority="high" />
+        </picture>
+        <div class="opening-content shell">
+          <div class="title-row">
+            <p class="hero-intro">Agence digitale du groupe LMWR</p>
+            <h1 id="titre" data-type>Le web,<br /><em>à taille humaine.</em></h1>
+            <p class="hero-description">Stratégie, design et développement.<br />Des métiers qui travaillent ensemble.</p>
+            <a data-reel href="/media/showreel.mp4"><span class="reel-icon" aria-hidden="true">▶</span> Voir le showreel</a>
+          </div>
+          <a class="opening-next" href="#agence" aria-label="Découvrir l’agence"><span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="agency" id="agence" aria-labelledby="agency-title">
+        <div class="agency-inner shell">
+        <div class="agency-copy">
+          <p class="section-label"><span></span> L’agence</p>
+          <h2 id="agency-title" data-type>Plusieurs métiers.<br /><em>Un même projet.</em></h2>
+          <p>Au sein du groupe LMWR, nous réunissons stratégie, création, développement et acquisition. Du site de marque à la plateforme sur mesure, ces expertises travaillent ensemble dès le brief.</p>
+          <a class="edge-link" href="#expertises">Explorer les expertises <span aria-hidden="true">↓</span></a>
+        </div>
+        <a class="agency-film" data-reel href="/media/showreel.mp4">
+          <img src="/media/showreel-cutout.webp" alt="" loading="lazy" decoding="async" />
+          <video class="film-preview" muted playsinline preload="none" aria-hidden="true"></video>
+          <span class="film-label"><span class="reel-icon" aria-hidden="true">▶</span> Voir le showreel</span>
+        </a>
+        </div>
+      </section>
+
+      <section class="archive" id="projets" aria-labelledby="archive-title">
+        <div class="shell">
+          <div class="section-top">
+            <h2 id="archive-title" data-type>En <em>pratique.</em></h2>
+            <a class="edge-link" href={allProjects}>Tous les projets <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="archive-layout">
+            <div class="archive-media" aria-hidden="true">
+              {cases.map(({ image }, index) => (
+                <img data-preview={index} class:list={[index === 0 && 'visible']} src={`/media/${image}.webp`} alt="" loading="lazy" decoding="async" />
+              ))}
+              <span class="archive-counter"><span data-current>01</span> / {number(cases.length - 1)}</span>
+            </div>
+            <ol class="archive-list">
+              {cases.map(({ title, type, href }, index) => (
+                <li>
+                  <a href={href} data-case={index} class:list={[index === 0 && 'selected']}>
+                    <span class="case-number" aria-hidden="true">{number(index)}</span>
+                    <span><span class="case-title">{title}</span><span class="case-type">{type}</span></span>
+                    <span class="case-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="services" id="expertises" aria-labelledby="services-title">
+        <div class="shell">
+          <div class="section-top">
+            <h2 id="services-title" data-type>Les <em>expertises.</em></h2>
+          </div>
+          <div class="services-layout">
+            <div class="blueprint" aria-hidden="true" data-stage="0">
+              <svg viewBox="0 0 360 310" focusable="false">
+                <path class="blueprint-frame" d="M56 59H304V251H56Z M180 30V280 M28 155H332" />
+                <g class="diagram diagram-0"><circle cx="180" cy="155" r="67"/><circle cx="180" cy="155" r="26"/><circle cx="180" cy="155" r="4" class="solid"/></g>
+                <g class="diagram diagram-1"><path d="M100 98H260V212H100Z M118 122H190 M118 146H242 M118 167H242 M118 188H209"/><circle cx="244" cy="114" r="4" class="solid"/></g>
+                <g class="diagram diagram-2"><path d="M88 128L176 83L272 128L183 174Z M88 151L183 197L272 151 M88 174L183 220L272 174"/><circle cx="183" cy="174" r="4" class="solid"/></g>
+                <g class="diagram diagram-3"><path d="M95 108H265V203H95Z M95 125H265 M155 147L138 163L155 179 M205 147L222 163L205 179 M189 144L171 182"/><circle cx="107" cy="116" r="3" class="solid"/></g>
+                <g class="diagram diagram-4"><path d="M105 196L145 160L180 171L220 119L255 107 M105 214H255"/><circle cx="255" cy="107" r="5" class="solid"/></g>
+                <g class="diagram diagram-5"><path d="M180 87L201 135L249 155L201 175L180 224L160 175L111 155L160 135Z"/><circle cx="180" cy="155" r="5" class="solid"/></g>
+              </svg>
+            </div>
+            <div class="service-list">
+              {expertise.map(({ id, name, description }, index) => (
+                <details id={id} name="expertises" data-service={index} open={index === 0}>
+                  <summary><span class="service-number">{number(index)}</span><span>{name}</span><span class="service-mark" aria-hidden="true"></span></summary>
+                  <p>{description}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer id="contact">
+      <div class="shell">
+        <p>Un projet, une question ?</p>
+        <h2 data-type>On en <em>parle.</em></h2>
+        <a class="contact-button" href={contact}>Parlons de votre projet <span aria-hidden="true">↗</span></a>
+        <div class="footer-end">
+          <a class="brand" href="#accueil" aria-label="Absolu. Revenir en haut">Absolu<span>.</span></a>
+          <a href="mailto:hello@agence-absolu.com">hello@agence-absolu.com</a>
+          <a href={legal}>Mentions légales</a>
+        </div>
+      </div>
+    </footer>
+    <dialog aria-label="Showreel Absolu" aria-describedby="description-film">
+      <button class="close" type="button" aria-label="Fermer le showreel">×</button>
+      <video controls playsinline preload="none" poster="/media/showreel-poster.webp"><source src="/media/showreel.mp4" type="video/mp4" /></video>
+      <p class="sr-only" id="description-film">Montage muet du logo Absolu et d’une sélection de projets web pour Martinique Tourisme, Scar, InterLoire, Le Guérandais, Parrot World, Aluclos, Mr. Bricolage, Cassis, Pure Ocean et La Vendée.</p>
+      <a class="video-fallback" href="/media/showreel.mp4" hidden>Télécharger le showreel</a>
+    </dialog>
+    <script>
+      import '../next';
+    </script>
+  </body>
+</html>
+

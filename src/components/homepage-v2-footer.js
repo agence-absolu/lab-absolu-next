@@ -1,0 +1,118 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+export function mountFooterPortal(page) {
+  const faq = page.querySelector('.v2-faq');
+  const footer = page.querySelector('.contact-footer-v2');
+  const mark = footer.querySelector('.contact-footer-mark');
+  const point = faq.querySelector('.v2-faq-point');
+  const rail = page.querySelector('.rail');
+  const track = document.createElement('div');
+  const frame = document.createElement('div');
+  const home = document.createComment('Footer d’origine');
+  track.className = 'v2-footer-track';
+  frame.className = 'v2-footer-frame';
+  footer.before(home);
+  faq.before(track);
+  frame.append(faq, footer);
+  track.append(frame);
+
+  const clamp = gsap.utils.clamp(0, 1);
+  const ease = gsap.parseEase('power2.inOut');
+  const events = new AbortController();
+  let portalTravel;
+  const transition = ScrollTrigger.create({
+    id: 'absolu-footer-portal',
+    trigger: track,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate(trigger) {
+      paint(trigger);
+      if (trigger.scroll() >= trigger.start + portalTravel) {
+        bendLogo(Math.abs(trigger.getVelocity()) / 1500);
+      }
+    },
+    onRefresh(trigger) {
+      const height = frame.clientHeight;
+      portalTravel = gsap.utils.clamp(500, 850, height * .85);
+      paint(trigger);
+    },
+  });
+
+  function setLogoEntrance(progress) {
+    const value = progress === null ? undefined : String(progress);
+    if (mark.dataset.footerEntrance === value) return;
+    if (value === undefined) delete mark.dataset.footerEntrance;
+    else mark.dataset.footerEntrance = value;
+    mark.dispatchEvent(new CustomEvent('footer-logo-entrance', { detail: progress }));
+  }
+
+  function bendLogo(strength) {
+    if (strength <= 0) return;
+    mark.dispatchEvent(new CustomEvent('footer-logo-bend', { detail: clamp(strength) }));
+  }
+
+  window.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.deltaY <= 0 || transition.scroll() < transition.end - 2
+      || event.target.closest('.project-menu')) return;
+    const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    bendLogo(pixels / 130);
+  }, { passive: true, signal: events.signal });
+
+  function paint({ progress, start, end }) {
+    if (!portalTravel) return;
+    const distance = progress * (end - start);
+    const advance = clamp((distance / portalTravel - .20) / .80);
+    const entrance = clamp((advance - .64) / .34);
+    setLogoEntrance(entrance);
+    const opened = advance >= 1;
+    const frameBox = frame.getBoundingClientRect();
+    const pointBox = point.getBoundingClientRect();
+    const railBox = rail.getBoundingClientRect();
+    const x = pointBox.left + pointBox.width / 2 - frameBox.left;
+    const y = pointBox.bottom - pointBox.height * .25 - frameBox.top;
+    const maxRadius = Math.hypot(
+      Math.max(Math.abs(x), Math.abs(frameBox.width - x)),
+      Math.max(Math.abs(y), Math.abs(frameBox.height - y)),
+    );
+    const railDistance = Math.hypot(
+      railBox.left + railBox.width / 2 - frameBox.left - x,
+      railBox.top + railBox.height / 2 - frameBox.top - y,
+    );
+    const radius = gsap.utils.interpolate(5, maxRadius + 5, ease(advance));
+    footer.style.clipPath = advance > 0 && !opened ? 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' : '';
+    footer.style.visibility = advance > 0 ? 'visible' : 'hidden';
+    footer.style.setProperty('--footer-content-opacity', ease(clamp((advance - .39) / .54)));
+    footer.inert = advance < .84;
+    footer.toggleAttribute('data-revealed', advance >= .84);
+    footer.toggleAttribute('data-rail-dark', advance > 0 && (opened || radius >= railDistance));
+    faq.style.opacity = 1 - ease(clamp((advance - .12) / .63));
+    faq.style.visibility = advance < .78 ? '' : 'hidden';
+    faq.inert = advance > .2;
+  }
+
+  function goToFooter() {
+    if (location.hash === '#contact') scrollTo({ top: transition.start + portalTravel, behavior: 'instant' });
+  }
+  window.addEventListener('hashchange', goToFooter, { signal: events.signal });
+  document.fonts.ready.then(() => {
+    if (events.signal.aborted) return;
+    ScrollTrigger.refresh();
+    goToFooter();
+  });
+
+  return () => {
+    events.abort();
+    transition.kill();
+    setLogoEntrance(null);
+    track.before(faq);
+    home.replaceWith(footer);
+    track.remove();
+    for (const prop of ['clip-path', 'visibility', '--footer-content-opacity']) footer.style.removeProperty(prop);
+    for (const attr of ['data-revealed', 'data-rail-dark']) footer.removeAttribute(attr);
+    faq.style.removeProperty('opacity');
+    faq.style.removeProperty('visibility');
+    faq.inert = false;
+    footer.inert = false;
+  };
+}

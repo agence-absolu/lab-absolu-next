@@ -1,0 +1,43 @@
+---
+import { allProjects, contact, legal } from '../content';
+import { footerTeam } from './footer-team';
+import './contact-footer-v2.css';
+const first = footerTeam[0];
+const firstFrame = `--portrait-top:${first.top}%;--portrait-height:${first.height}%;--portrait-shift:${first.shift}%;--portrait-ratio:${first.ratio}`;
+const links = [
+  ['Groupe LMWR', 'https://www.lmwr.fr/'],
+  ['Expertises', 'https://agence-absolu.com/expertises'],
+  ['Projets', allProjects],
+  ['L’agence', 'https://agence-absolu.com/'],
+  ['Contact', contact],
+];
+---
+<footer class="footer contact-footer-v2" id="contact" aria-label="Contacter Absolu">
+  <div class="contact-footer-mark">
+    <img src="/media/hero-figma/logo-billes.svg" width="1267" height="272" alt="Absolu" loading="lazy" />
+    <canvas aria-hidden="true" hidden></canvas>
+  </div>
+  <div class="contact-footer-location">
+    <img src="/media/homepage-v2/footer-coordinates.svg" width="34" height="34" alt="" />
+    <p>47 . 2184 ° N<br />1 . 5536 ° W<br />NANTES</p>
+  </div>
+  <div class="contact-footer-pair">
+    <div class="contact-footer-portrait" data-team={JSON.stringify(footerTeam)} aria-hidden="true">
+      <div class="contact-footer-portrait-stage" style={`--portrait-bg:${first.color}`}>
+        <img src={first.src} style={firstFrame} alt="" loading="lazy" decoding="async" />
+      </div>
+    </div>
+    <div class="contact-footer-actions">
+      <a class="contact-footer-link" href={contact}>
+        <span>Parlons de<br />votre projet.</span>
+      </a>
+    </div>
+  </div>
+  <nav class="contact-footer-nav" aria-label="Navigation de pied de page">
+    {links.map(([label, url]) => <a href={url}>{label}</a>)}
+  </nav>
+  <a class="contact-footer-legal" href={legal}>Mentions légales</a>
+</footer>
+<script>
+  import './footer-team-motion';
+</script>

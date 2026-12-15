@@ -1,0 +1,126 @@
+---
+import points from './figma-points.svg?raw';
+import { contact } from '../content';
+---
+<section class="hero figma-hero" id="accueil" aria-labelledby="titre">
+  <header class="figma-rail">
+    <a class="brand" href="#accueil" aria-label="Absolu, accueil"><img src="/media/rail-6.svg" alt="" width="44" height="32" /></a>
+    <nav aria-label="Navigation principale">
+      <a href="#agence">Agence</a>
+      <a href="#projets">Projets</a>
+      <a href="#expertises">Expertises</a>
+    </nav>
+    <a class="figma-contact" href={contact} aria-label="Contacter Absolu">↗</a>
+  </header>
+  <div class="figma-intro">
+    <h1 id="titre"><span class="figma-line"><span data-opening-line>Le digital</span></span><span class="figma-line"><span data-opening-line><em>sans</em> limites<b>.</b></span></span></h1>
+    <div data-opening-tile>
+      <p>Des expériences digitales singulières, conçues pour vos ambitions et pensées pour performer.</p>
+      <a href="#projets" class="figma-cta"><span aria-hidden="true">↗</span> Voir nos projets</a>
+    </div>
+  </div>
+  <figure class="cloud figma-cloud" data-figma aria-hidden="true">
+    <div class="cloud-fallback" set:html={points} />
+    <canvas></canvas>
+  </figure>
+  <div class="figma-yellow" data-opening-tile aria-hidden="true"></div>
+  <p class="figma-coordinates" data-opening-tile>47°13′ N<br />1°33′ O · Nantes</p>
+  <div class="figma-portrait"><img src="/media/hero-figma/portrait.webp" alt="" fetchpriority="high" /></div>
+  <div class="figma-pills" data-opening-tile>
+    <a href="#strategie"><span aria-hidden="true">↗</span> Stratégie</a>
+    <a href="#design"><span aria-hidden="true">↗</span> Design</a>
+    <a href="#developpement"><span aria-hidden="true">↗</span> Développement</a>
+    <a href="#acquisition"><span aria-hidden="true">↗</span> Acquisition</a>
+  </div>
+  <button type="button" class="figma-reel" data-reel-open data-opening-tile>
+    <img src="/media/showreel-poster.webp" alt="" />
+    <span><span aria-hidden="true">▶</span> Showreel</span>
+  </button>
+  <a class="figma-feature" href="#projets" data-feature-case="1" data-opening-tile>
+    <img src="/media/hero-figma/arcs.webp" alt="" />
+    <span class="figma-feature-title">Les <em>Arcs</em></span>
+    <span class="figma-feature-label">Refonte de plateforme</span>
+    <span class="figma-feature-arrow" aria-hidden="true">↗</span>
+  </a>
+  <dialog class="figma-dialog">
+    <form method="dialog"><button type="submit" aria-label="Fermer le showreel">×</button></form>
+    <video src="/media/showreel.mp4" poster="/media/showreel-poster.webp" controls playsinline preload="none" aria-label="Showreel Absolu"></video>
+  </dialog>
+</section>
+<style is:global>
+  .figma-hero{display:block;position:relative;container-type:inline-size;min-height:0;aspect-ratio:1440/864;padding:0;overflow:hidden;background:#f8f6f3;color:#171717}
+  .figma-rail{position:absolute;inset:0 auto 0 0;width:6.67%;border-right:1px solid #17171720;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:2.1cqw 0;z-index:6}
+  .figma-rail .brand img{width:3.1cqw;filter:none}
+  .figma-rail nav{display:grid;gap:12px;justify-items:center;font-size:clamp(10px,.84cqw,14px)}
+  .figma-rail nav a:hover{text-decoration:underline;text-underline-offset:3px}
+  .figma-contact{border-radius:50%;border:1px solid currentColor;width:3.1cqw;aspect-ratio:1;display:grid;place-items:center}
+  .figma-intro{position:absolute;left:13%;top:26%;z-index:5;width:41%}
+  .figma-hero .figma-intro h1{font:600 6.67cqw/.83 Poppins,sans-serif;letter-spacing:-.067em}
+  .figma-line{display:block;overflow:hidden;padding:.13em .08em .12em 0;margin:-.13em 0 -.12em}
+  .figma-line>span{display:block;white-space:nowrap}
+  .figma-hero em{font-family:'Instrument Serif',serif;font-weight:400}
+  .figma-intro b{color:#3e78ff}
+  .figma-intro p{font-size:clamp(13px,1.25cqw,22px);line-height:1.13;max-width:22em;margin:2.4cqw 0 2.1cqw}
+  .figma-cta{display:inline-flex;align-items:center;gap:1.3cqw;font-size:clamp(13px,1.02cqw,18px)}
+  .figma-cta span,.figma-feature-arrow{width:4.6cqw;aspect-ratio:1;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-size:1.7cqw;transition:background .28s,color .28s}
+  .figma-cta:hover span{background:#171717;color:#fff}
+  .figma-hero .figma-cloud{position:absolute;inset:14.12% auto auto 56.25%;margin:0;width:42.78%;aspect-ratio:616/598.4;pointer-events:none}
+  .figma-cloud .cloud-fallback svg{width:100%;height:100%;overflow:visible}
+  .figma-yellow,.figma-coordinates,.figma-portrait,.figma-pills,.figma-reel,.figma-feature{position:absolute}
+  .figma-yellow{left:72.01%;top:9.49%;width:10.07%;aspect-ratio:1;border-radius:1.4cqw;background:#e8ff00}
+  .figma-coordinates{left:48.4%;top:13.9%;font-size:clamp(9px,.8cqw,14px);line-height:1.1}
+  .figma-portrait{left:57.5%;top:18.75%;width:20.56%;aspect-ratio:1;overflow:hidden;border-radius:1.4cqw;z-index:2;background:#6c97ff}
+  .figma-portrait img{position:absolute;width:169.67%;max-width:none;left:-36.6%;top:-45.51%;height:auto}
+  .figma-pills{left:83.13%;top:31.36%;z-index:3;display:grid;justify-items:start;gap:.45cqw}
+  .figma-pills a{display:flex;gap:.62cqw;align-items:center;border:1px solid #171717;background:white;border-radius:100px;padding:.43cqw .8cqw;font-size:clamp(10px,1cqw,18px);transition:background .25s,color .25s}
+  .figma-pills span{font-size:1.35em}
+  .figma-pills a:hover{background:#171717;color:white}
+  .figma-reel,.figma-feature{overflow:hidden;border-radius:1.4cqw;isolation:isolate;color:#fff;text-align:left}
+  .figma-reel{left:44.1%;top:49.9%;width:20.14%;aspect-ratio:1;background:#3e78ff;border:0}
+  .figma-reel img,.figma-feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;transition:scale .7s cubic-bezier(.22,1,.36,1)}
+  .figma-reel img{opacity:.34}
+  .figma-reel>span{position:absolute;left:9%;bottom:10%;display:flex;align-items:center;gap:.6em;font-size:clamp(12px,1.05cqw,18px)}
+  .figma-reel>span>span{font-size:.77em}
+  .figma-feature{left:57.08%;top:59.6%;width:40%;aspect-ratio:2;background:#303030;z-index:4}
+  .figma-feature img{width:156.6%;height:145%;inset:-22.5% auto auto -53.6%;max-width:none;filter:brightness(.8)}
+  .figma-reel:hover img,.figma-feature:hover img{scale:1.05}
+  .figma-feature-title{position:absolute;left:6%;top:27%;font:600 4.65cqw/.68 Poppins,sans-serif;letter-spacing:-.065em}
+  .figma-feature-title em{display:block;font-size:1.45em}
+  .figma-feature-label{position:absolute;left:9%;bottom:9%;font-size:clamp(10px,1.1cqw,18px)}
+  .figma-feature-arrow{position:absolute;right:4%;bottom:9%}
+  .figma-feature:hover .figma-feature-arrow{background:white;color:#111}
+  .figma-variant .statement{padding-block:clamp(86px,11.8vw,180px) clamp(102px,16vw,245px)}
+  .figma-variant .statement-text{font-size:clamp(28px,3.61vw,60px);line-height:1.33;letter-spacing:-.028em;max-width:16em}
+  .figma-variant .statement-caption{font-size:clamp(17px,1.6vw,23px);margin-top:clamp(48px,10.4vw,150px)}
+  .figma-variant .trusted-panel{background:#000;min-height:clamp(220px,29.8vw,460px)}
+  .figma-variant .trusted h2{font-size:clamp(38px,3.82vw,60px);font-weight:500;line-height:.95}
+  .figma-dialog{width:min(92vw,1050px);max-width:none;max-height:90vh;padding:0;background:#111;border:0;color:white}
+  .figma-dialog::backdrop{background:#000d}
+  .figma-dialog video{display:block;width:100%;max-height:85vh}
+  .figma-dialog button{position:absolute;right:10px;top:10px;z-index:1;border:1px solid white;border-radius:50%;background:#111;color:white;width:44px;height:44px;font-size:24px}
+  @media(max-width:760px){
+    .figma-hero{aspect-ratio:auto;padding:75px 5% 25px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:10px;overflow:clip}
+    .figma-rail{inset:0 0 auto;width:auto;height:56px;display:flex;flex-direction:row;padding:0 5%;border-right:0;border-bottom:1px solid #17171720}
+    .figma-rail .brand img{width:35px}
+    .figma-rail nav{display:flex;gap:13px;font-size:12px}
+    .figma-contact{width:32px}
+    .figma-intro{position:relative;inset:auto;width:auto;grid-column:1/-1}
+    .figma-hero .figma-intro h1{font-size:clamp(42px,11cqw,79px)}
+    .figma-intro p{margin-block:17px}
+    .figma-cta span,.figma-feature-arrow{width:35px;font-size:15px}
+    .figma-hero .figma-cloud{inset:37% -4% auto auto;width:62%}
+    .figma-coordinates{display:none}
+    .figma-yellow{inset:40% 14% auto auto;width:19%;border-radius:10px}
+    .figma-portrait,.figma-pills,.figma-reel,.figma-feature{position:relative;inset:auto;width:100%;border-radius:10px}
+    .figma-portrait{grid-area:2/2/3/8;margin-top:12px}
+    .figma-pills{grid-area:2/8/3/13;align-self:center;gap:5px}
+    .figma-pills a{padding:4px 7px;gap:4px}
+    .figma-reel{grid-area:3/1/4/5}
+    .figma-feature{grid-area:3/5/4/13;aspect-ratio:1.74}
+    .figma-feature-title{font-size:6.9cqw}
+  }
+</style>
+<script>
+  import './figma-hero-motion';
+</script>
+

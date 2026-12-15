@@ -1,0 +1,395 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { logoWidth, portalParticle } from './portal-particle';
+import { mountFixedCamera } from './homepage-v2-camera';
+
+gsap.registerPlugin(ScrollTrigger);
+const page = document.querySelector('.immersive-page');
+const query = gsap.matchMedia();
+const homepageV2 = page?.classList.contains('homepage-v2');
+
+const motionPreference = '(prefers-reduced-motion: no-preference)';
+const immersiveConditions = homepageV2
+  ? { motion: motionPreference, camera: '(min-height: 550px)' }
+  : { motion: motionPreference };
+
+if (page) query.add(immersiveConditions, ({ conditions }) => {
+  if (!conditions.motion) return;
+  const sequence = page.querySelector('.hero-sequence');
+  const hero = sequence.querySelector('.hero');
+  const logo = hero.querySelector('.hero-logo');
+  const dot = hero.querySelector('.portal-dot');
+  const readingScene = page.querySelector('.statement-sequence');
+  const statement = readingScene.querySelector('.statement');
+  const tokens = [...statement.querySelectorAll('.statement-token')];
+  const readingDot = statement.querySelector('.statement-dot');
+  const handoff = page.querySelector('.project-handoff');
+  const panel = page.querySelector('.skills-panel');
+
+  page.classList.add('is-immersive');
+  const camera = conditions.camera ? mountFixedCamera({
+    readingScene, statement, readingDot, card: handoff,
+    expertise: panel.closest('#expertises'),
+    projectShowcase: handoff.closest('#projets'),
+  }) : undefined;
+
+  function portalGeometry() {
+    const ratio = logo.getBoundingClientRect().width / logoWidth;
+    const logoBounds = logo.getBoundingClientRect();
+    const heroBounds = hero.getBoundingClientRect();
+    const x = logoBounds.left - heroBounds.left + portalParticle.x * ratio;
+    const y = logoBounds.top - heroBounds.top + portalParticle.y * ratio;
+    const radius = Math.hypot(Math.max(x, heroBounds.width - x), Math.max(y, heroBounds.height - y));
+    return { x, y, startScale: portalParticle.radius * ratio / 5, endScale: (radius + 2) / 5 };
+  }
+
+  const intro = hero.querySelector('.v2-intro');
+  const heroLinks = [...hero.querySelectorAll('.featured, .hero-services, .v2-intro')];
+  let covered = false;
+  let portalStarted = false;
+  const displaced = [
+    [intro ?? hero.querySelector('.hero-copy p'), 78],
+    [hero.querySelector('.hero-services'), 105],
+    [hero.querySelector('.featured'), 152],
+    [hero.querySelector('.coordinates'), 62],
+  ].map(([element, amplitude]) => ({
+    element, amplitude,
+    x: gsap.quickSetter(element, 'x', 'px'),
+    y: gsap.quickSetter(element, 'y', 'px'),
+    dx: 0, dy: 0,
+  }));
+  let origin;
+  function measureWave() {
+    origin = portalGeometry();
+    const heroBox = hero.getBoundingClientRect();
+    for (const item of displaced) {
+      const box = item.element.getBoundingClientRect();
+      const left = box.left - heroBox.left - item.dx;
+      const top = box.top - heroBox.top - item.dy;
+      const nearX = gsap.utils.clamp(left, left + box.width, origin.x);
+      const nearY = gsap.utils.clamp(top, top + box.height, origin.y);
+      item.contact = Math.hypot(nearX - origin.x, nearY - origin.y);
+      const dx = left + box.width / 2 - origin.x;
+      const dy = top + box.height / 2 - origin.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      item.directionX = dx / distance;
+      item.directionY = dy / distance;
+    }
+  }
+
+  function pushWave() {
+    const radius = homepageV2 && !portalStarted ? 0 : 5 * Number(gsap.getProperty(dot, 'scale'));
+    for (const item of displaced) {
+      const advance = gsap.utils.clamp(0, 1, (radius - item.contact + 30) / 164);
+      const displacement = item.amplitude * Math.sin(advance * Math.PI / 2);
+      item.dx = displacement * item.directionX;
+      item.dy = displacement * item.directionY;
+      item.x(item.dx);
+      item.y(item.dy);
+    }
+    logo.dispatchEvent(new CustomEvent('portal-wave', { detail: radius }));
+  }
+  measureWave();
+  gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: sequence, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true, onRefresh: measureWave, onUpdate: ({ progress }) => {
+      if (homepageV2) {
+        portalStarted = progress > 0;
+        dot.style.opacity = progress > 0 ? '1' : '0';
+        pushWave();
+      }
+      const next = progress > .94;
+      if (next !== covered) heroLinks.forEach(link => { link.inert = next; });
+      covered = next;
+      if (homepageV2) hero.toggleAttribute('data-portal-covered', next);
+      readingScene.classList.toggle('is-reading-ready', progress >= .94);
+    } },
+    onUpdate: pushWave,
+  })
+    .fromTo(dot, {
+      x: () => portalGeometry().x - 5, y: () => portalGeometry().y - 5,
+      scale: () => portalGeometry().startScale, visibility: 'hidden',
+    }, { scale: () => portalGeometry().startScale + 8, visibility: 'visible', duration: .33, ease: 'sine.inOut' })
+    .to(dot, { scale: () => portalGeometry().endScale * .42, duration: .34, ease: 'sine.inOut' })
+    .to(dot, { scale: () => portalGeometry().endScale, duration: .33, ease: 'sine.in' });
+
+  const reading = { progress: 0 };
+  const setReadingX = gsap.quickSetter(readingDot, 'x', 'px');
+  const setReadingY = gsap.quickSetter(readingDot, 'y', 'px');
+  let readingPositions = [];
+  let activeWord = -1;
+  function locateWords() {
+    const frame = statement.getBoundingClientRect();
+    readingPositions = tokens.map(token => {
+      const punctuation = camera && token.querySelector('.statement-punctuation');
+      if (punctuation) {
+        const mark = punctuation.getBoundingClientRect();
+        return {
+          x: mark.left - frame.left + mark.width / 2 - 4.5,
+          y: mark.top - frame.top + mark.height * .72,
+        };
+      }
+      const bounds = token.getBoundingClientRect();
+      return { x: bounds.right - frame.left + 5, y: bounds.top - frame.top + bounds.height * .72 };
+    });
+  }
+  function revealWords() {
+    readingScene.classList.toggle('reading-complete', reading.progress > .9);
+    const position = reading.progress * (tokens.length - 1);
+    const index = Math.floor(position);
+    const fraction = position - index;
+    const here = readingPositions[index];
+    const there = readingPositions[index + 1] ?? here;
+    if (!here) return;
+    setReadingX(gsap.utils.interpolate(here.x, there.x, fraction));
+    setReadingY(gsap.utils.interpolate(here.y, there.y, fraction));
+    if (activeWord !== index) {
+      tokens.forEach((token, wordIndex) => token.classList.toggle('is-read', wordIndex <= index));
+      activeWord = index;
+    }
+  }
+  locateWords();
+  gsap.to(reading, {
+    progress: 1, ease: 'none', onUpdate: revealWords,
+    scrollTrigger: {
+      trigger: camera?.track ?? readingScene,
+      start: 'top top',
+      end: camera ? () => '+=' + camera.readingDistance() : 'bottom bottom',
+      scrub: true,
+      onRefresh: () => { locateWords(); revealWords(); },
+    },
+  });
+  revealWords();
+
+  const handoffTrack = handoff.parentElement;
+  const projectsHead = handoffTrack.previousElementSibling;
+  const morph = { progress: 0 };
+  const easeGrowth = gsap.parseEase('power2.inOut');
+  const handoffElements = [...handoff.children];
+  if (!homepageV2) gsap.set(handoff, { transformOrigin: 'top left' });
+  let morphTrigger;
+  function paintHandoff() {
+    const stop = readingPositions.at(-1);
+    if (!stop || !morphTrigger) return;
+    const progress = morph.progress;
+    const growth = easeGrowth(progress);
+    const track = handoffTrack.getBoundingClientRect();
+    const cardWidth = handoff.offsetWidth;
+    const cardHeight = handoff.offsetHeight;
+    const cardX = track.left + (track.width - cardWidth) / 2;
+    const pointX = statement.getBoundingClientRect().left + stop.x;
+    const pointY = morphTrigger.start - window.scrollY + stop.y;
+    const width = gsap.utils.interpolate(9, cardWidth, growth);
+    const height = gsap.utils.interpolate(9, cardHeight, growth);
+
+    readingDot.style.visibility = progress > 0 ? 'hidden' : '';
+    handoff.style.visibility = progress > 0 ? 'visible' : 'hidden';
+    handoff.style.transform = progress >= 1 ? '' :
+      `translate(${(pointX - cardX) * (1 - growth)}px, ${(pointY - track.top) * (1 - growth)}px) scale(${width / cardWidth}, ${height / cardHeight})`;
+    handoff.style.borderRadius = progress >= 1 ? '' : `${gsap.utils.interpolate(50, 2, growth)}%`;
+    const imageReveal = gsap.utils.clamp(0, 1, (progress - .38) / .40);
+    const copyReveal = gsap.utils.clamp(0, 1, (progress - .66) / .27);
+    projectsHead.style.opacity = gsap.utils.clamp(0, 1, (progress - .8) / .2);
+    projectsHead.style.visibility = progress > .8 ? 'visible' : 'hidden';
+    handoff.style.setProperty('--handoff-shade', imageReveal);
+    handoffElements.forEach(element => {
+      element.style.opacity = element instanceof HTMLImageElement ? imageReveal : copyReveal;
+    });
+  }
+  if (!homepageV2) {
+    const morphTween = gsap.to(morph, {
+      progress: 1, ease: 'none', onUpdate: paintHandoff,
+      scrollTrigger: {
+        trigger: readingScene,
+        start: 'bottom bottom',
+        endTrigger: handoffTrack,
+        end: 'top 18%',
+        scrub: true,
+        onRefresh: paintHandoff,
+      },
+    });
+    morphTrigger = morphTween.scrollTrigger;
+    paintHandoff();
+  }
+
+  camera?.init();
+
+  if (!camera) gsap.fromTo(panel, { '--expertise-progress': 0 }, {
+    '--expertise-progress': 1, ease: 'none',
+    scrollTrigger: { trigger: panel, start: 'top 78%', end: 'bottom 60%', scrub: true },
+  });
+
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+  return () => {
+    camera?.destroy();
+    heroLinks.forEach(link => { link.inert = false; });
+    hero.removeAttribute('data-portal-covered');
+    for (const item of displaced) gsap.set(item.element, { clearProps: 'transform' });
+    logo.dispatchEvent(new CustomEvent('portal-wave', { detail: 0 }));
+    dot.style.removeProperty('opacity');
+    tokens.forEach(token => token.classList.remove('is-read'));
+    readingScene.classList.remove('is-reading-ready', 'reading-complete');
+    gsap.set(readingDot, { clearProps: 'transform,visibility' });
+    gsap.set(handoff, { clearProps: 'transform,visibility,borderRadius,--handoff-shade' });
+    handoffElements.forEach(element => element.style.removeProperty('opacity'));
+    projectsHead.style.removeProperty('opacity');
+    projectsHead.style.removeProperty('visibility');
+    page.classList.remove('is-immersive');
+  };
+});
+
+if (page) query.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+  const cursor = Object.assign(document.createElement('div'), { className: 'immersive-cursor' });
+  cursor.setAttribute('aria-hidden', 'true');
+  page.append(cursor);
+  const x = gsap.quickSetter(cursor, 'x', 'px');
+  const y = gsap.quickSetter(cursor, 'y', 'px');
+  const scale = gsap.quickTo(cursor, 'scale', { duration: .22, ease: 'power2.out' });
+  let dock;
+  let trackedCard;
+  const handoffTrack = page.querySelector('.handoff-track');
+  const featured = page.querySelector(".featured");
+  function release() {
+    dock?.classList.remove('cursor-docked');
+    dock = null;
+    featured.style.removeProperty("--hero-x");
+    featured.style.removeProperty("--hero-y");
+    featured.style.removeProperty("--yellow-x");
+    featured.style.removeProperty("--yellow-y");
+    handoffTrack.style.removeProperty("--case-x");
+    handoffTrack.style.removeProperty("--case-y");
+    if (trackedCard) {
+      trackedCard.style.removeProperty('--case-x');
+      trackedCard.style.removeProperty('--case-y');
+      trackedCard = null;
+    }
+  }
+  function hide() {
+    release();
+    cursor.style.visibility = 'hidden';
+    page.classList.remove('has-dot-cursor');
+  }
+  function move(event) {
+    if (event.pointerType !== 'mouse' || !event.target.closest('main, .footer') || event.target.closest('.rail, .project-menu')) {
+      hide();
+      return;
+    }
+    const target = event.target.closest('.case-target');
+    if (trackedCard && trackedCard !== target) {
+      trackedCard.style.removeProperty('--case-x');
+      trackedCard.style.removeProperty('--case-y');
+    }
+    trackedCard = target;
+    if (target) {
+      const box = target.getBoundingClientRect();
+      target.style.setProperty('--case-x', ((event.clientX - box.left) / box.width - .5) * 12 + 'px');
+      target.style.setProperty('--case-y', ((event.clientY - box.top) / box.height - .5) * 12 + 'px');
+    }
+    const featureCard = event.target.closest(homepageV2 ? '.featured .featured-card' : '.featured .magnet');
+    const yellow = event.target.closest(homepageV2 ? '.v2-cta--tab, .contact-footer-link' : '.featured .hero-arrow');
+    const largeCard = event.target.closest('.handoff-track');
+    for (const [hit, owner, prefix, range] of [
+      [featureCard, featured, '--hero', 24],
+      [homepageV2 ? null : yellow, featured, '--yellow', 24],
+      [largeCard, handoffTrack, '--case', 18],
+    ]) {
+      if (hit) {
+        const box = owner.getBoundingClientRect();
+        const clamp = gsap.utils.clamp(-.5, .5);
+        const bounds = yellow === hit ? yellow.getBoundingClientRect() : box;
+        owner.style.setProperty(prefix + '-x', clamp((event.clientX - bounds.left) / bounds.width - .5) * range + 'px');
+        owner.style.setProperty(prefix + '-y', clamp((event.clientY - bounds.top) / bounds.height - .5) * range + 'px');
+      } else {
+        owner.style.removeProperty(prefix + '-x');
+        owner.style.removeProperty(prefix + '-y');
+      }
+    }
+    const ring = event.target.closest(homepageV2
+      ? '.circle-cta > span, .featured-controls button'
+      : '.circle-cta > span');
+    if (homepageV2) {
+      const overCard = event.target.closest('.project-card, .project-handoff, .case-target, .featured-controls');
+      const overBlue = event.target.closest('.hero:not([data-portal-covered])');
+      const bright = !yellow && (overCard || overBlue || event.target.closest('.footer'));
+      cursor.style.setProperty('--cursor-ink', bright ? '#e8ff00' : '#3e78ff');
+      cursor.classList.toggle('is-inverting', Boolean(event.target.closest('.statement-text, #skills-title, #projects-title, #faq-title')));
+    }
+    if (dock !== ring) dock?.classList.remove('cursor-docked');
+    dock = ring;
+    dock?.classList.add('cursor-docked');
+
+    x(event.clientX - 6);
+    y(event.clientY - 6);
+    cursor.style.visibility = ring ? 'hidden' : 'visible';
+    page.classList.add('has-dot-cursor');
+    scale(event.target.closest('a, button, summary') ? 1.2 : 1);
+  }
+  document.addEventListener('pointermove', move, { passive: true });
+  document.documentElement.addEventListener('pointerleave', hide);
+  window.addEventListener('blur', hide);
+  return () => {
+    hide();
+    document.removeEventListener('pointermove', move);
+    document.documentElement.removeEventListener('pointerleave', hide);
+    window.removeEventListener('blur', hide);
+    cursor.remove();
+  };
+});
+
+if (page) query.add('(prefers-reduced-motion: no-preference)', () => {
+  const footer = page.querySelector('.footer');
+  const terms = [...footer.querySelectorAll('.footer-term')];
+  if (!terms.length) return;
+  let visible = false;
+  const timeline = gsap.timeline({ paused: true, repeat: -1 });
+
+  terms.forEach((current, index) => {
+    const next = terms[(index + 1) % terms.length];
+    const start = index * 4.1 + 3.42;
+    timeline
+      .set(next, { yPercent: 66, opacity: 0, filter: 'blur(10px)' }, start)
+      .to(current, { yPercent: -44, opacity: 0, filter: 'blur(8px)', duration: .42, ease: 'power2.in' }, start)
+      .to(next, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: .5, ease: 'power3.out' }, start + .27);
+  });
+
+  function sync() {
+    timeline.paused(!visible || document.hidden);
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }, { threshold: .22 });
+  document.addEventListener('visibilitychange', sync);
+  observer.observe(footer);
+  return () => {
+    observer.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+  };
+});
+const rail = page?.querySelector('.rail');
+if (rail && !homepageV2) {
+  const links = [...rail.querySelectorAll('.monogram, nav a, nav button')];
+  let pending = false;
+  function refreshRail() {
+    pending = false;
+    const entries = links.map(link => [link, document.querySelector(link.hash || '#' + link.dataset.section)]);
+    const atBottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+    const active = atBottom ? document.querySelector('#contact') : entries
+      .map(([,section]) => section)
+      .filter(section => section.getBoundingClientRect().top <= innerHeight * .42)
+      .sort((a,b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).at(-1);
+    for (const [link, section] of entries) {
+      if (active === section) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  function queueRail() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(refreshRail);
+    }
+  }
+  addEventListener('scroll', queueRail, { passive:true });
+  addEventListener('resize', queueRail, { passive:true });
+  requestAnimationFrame(refreshRail);
+}
