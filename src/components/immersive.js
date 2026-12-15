@@ -28,6 +28,18 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   const statementSplit = splitTitle(statement.querySelector('.statement-text'));
   const tokens = statementSplit.words;
   const tokenChars = tokens.map(word => statementSplit.chars.filter(char => word.contains(char)));
+  // « L'agence » et « Dès » : le point de lecture ne les parcourt pas (il part
+  // de la fin de « Dès »). Ils s'écrivent lettre par lettre quand la scène
+  // devient visible, et s'effacent à l'envers si l'on remonte.
+  const eyebrow = statement.querySelector(':scope > .eyebrow');
+  const introTargets = [
+    ...(eyebrow ? [...eyebrow.querySelectorAll(':scope > i'), ...splitTitle(eyebrow).chars] : []),
+    ...tokenChars[0],
+  ];
+  const statementIntro = gsap.fromTo(introTargets, { opacity: 0 }, {
+    opacity: 1, duration: .3, ease: 'none', stagger: .035, paused: true,
+  });
+  let readingReady = false;
   const readingDot = statement.querySelector('.statement-dot');
   const handoff = page.querySelector('.project-handoff');
   const panel = page.querySelector('.skills-panel');
@@ -116,7 +128,13 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     if (next !== covered) heroLinks.forEach(link => { link.inert = next; });
     covered = next;
     if (homepageV2) hero.toggleAttribute('data-portal-covered', next);
-    readingScene.classList.toggle('is-reading-ready', progress >= Math.min(.94, 1 - readingLead));
+    const ready = progress >= Math.min(.94, 1 - readingLead);
+    readingScene.classList.toggle('is-reading-ready', ready);
+    if (ready !== readingReady) {
+      readingReady = ready;
+      if (ready) statementIntro.play();
+      else statementIntro.reverse();
+    }
   }
   const portal = gsap.timeline({
     defaults: { ease: 'none' },
@@ -305,7 +323,8 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     logo.dispatchEvent(new CustomEvent('portal-wave', { detail: 0 }));
     dot.style.removeProperty('opacity');
     revealTimeline?.kill();
-    gsap.set(statementSplit.chars, { clearProps: 'opacity' });
+    statementIntro.kill();
+    gsap.set([...statementSplit.chars, ...introTargets], { clearProps: 'opacity' });
     readingScene.classList.remove('is-reading-ready', 'reading-complete');
     gsap.set(readingDot, { clearProps: 'transform,visibility' });
     gsap.set(handoff, { clearProps: 'transform,visibility,borderRadius,--handoff-shade' });
