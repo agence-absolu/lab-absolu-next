@@ -55,6 +55,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     element !== readingDot && !element.matches('.statement-text'),
   );
   const statementPunctuation = statement.querySelector('.statement-punctuation');
+  const punctuationToken = statementPunctuation.closest('.statement-token');
   const support = [...copy.querySelectorAll(':scope > :not(h2)')];
   const displaced = [...support, ...rows].map(element => ({ element, shift: 0 }));
   const track = document.createElement('div');
@@ -80,6 +81,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   let lines;
   let lastExpertiseProgress;
   let lastProjectProgress;
+  let lastStackDistance;
+  let dotTravel;
   let scrollTrigger;
   const abort = new AbortController();
   const setDotScaleX = gsap.quickSetter(readingDot, 'scaleX');
@@ -118,8 +121,17 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   function measure() {
     lastExpertiseProgress = undefined;
     lastProjectProgress = undefined;
+    lastStackDistance = undefined;
     const frameBox = frame.getBoundingClientRect();
     const origin = expertiseDot.getBoundingClientRect();
+    const source = statementPunctuation.getBoundingClientRect();
+    const transform = getComputedStyle(punctuationToken).transform;
+    const sourceShift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+    dotTravel = {
+      x: origin.left + origin.width / 2 - source.left - source.width / 2,
+      y: origin.top + origin.height / 2 - source.top + sourceShift - source.height * .72 - 4.5,
+      scale: origin.width / 9,
+    };
     const destination = cardTrack.getBoundingClientRect();
     const width = card.offsetWidth;
     const height = card.offsetHeight;
@@ -159,7 +171,6 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const progress = segment(distance, lengths.expertiseStart, lengths.expertiseEnd);
     if (progress === lastExpertiseProgress) return;
     lastExpertiseProgress = progress;
-    let sourceShift = 0;
     const lastLineOffset = Math.min(.15, (lines.length - 1) * .033);
     lines.forEach((line, index) => {
       const offset = lines.length > 1 ? lastLineOffset * index / (lines.length - 1) : 0;
@@ -167,7 +178,6 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       for (const token of line) {
         token.style.clipPath = exit > 0 ? 'inset(0 0 ' + (exit * 100) + '%)' : '';
         token.style.transform = exit > 0 ? 'translateY(' + (-exit * 28) + '%)' : '';
-        if (token.contains(statementPunctuation)) sourceShift = -exit * .28 * token.offsetHeight;
         token.style.opacity = exit > 0 ? 1 - exit : '';
       }
     });
@@ -199,14 +209,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       return;
     }
     const travel = ease(segment(progress, .44, .74));
-    const source = statementPunctuation.getBoundingClientRect();
-    // The dot starts at the unmasked baseline even as the last words move up.
-    const destination = expertiseDot.getBoundingClientRect();
-    const x = destination.left + destination.width / 2 - source.left - source.width / 2;
-    const sourceY = source.top - sourceShift + source.height * .72 + 4.5;
-    const y = destination.top + destination.height / 2 - sourceY;
-    readingDot.style.translate = (x * travel) + 'px ' + (y * travel) + 'px';
-    const scale = blend(1, destination.width / 9, travel);
+    readingDot.style.translate = (dotTravel.x * travel) + 'px ' + (dotTravel.y * travel) + 'px';
+    const scale = blend(1, dotTravel.scale, travel);
     setDotScaleX(scale);
     setDotScaleY(scale);
   }
@@ -275,23 +279,29 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const distance = trigger.progress * lengths.end;
     const revealExpertise = segment(distance, lengths.expertiseStart, lengths.expertiseEnd);
     const revealProjects = segment(distance, lengths.projectStart, lengths.morphEnd);
-    const stackDistance = distance - lengths.morphEnd - lengths.firstProjectHold;
+    const stackDistance = gsap.utils.clamp(0, lengths.projectStep * stack.length,
+      distance - lengths.morphEnd - lengths.firstProjectHold);
+    if (stackDistance !== lastStackDistance) paintStack(stackDistance);
+    paintExpertise(distance);
+    expertise.style.visibility = revealExpertise < .44 || revealProjects >= .92 ? 'hidden' : 'visible';
+    expertise.toggleAttribute('inert', revealExpertise < .86 || revealProjects > .15);
+    project.style.visibility = revealProjects > 0 ? 'visible' : 'hidden';
+    project.toggleAttribute('inert', revealProjects < .93);
+    paintProject(revealProjects);
+  }
+
+  function paintStack(stackDistance) {
+    lastStackDistance = stackDistance;
     let active = card;
     stack.forEach((item, index) => {
       const turn = stackDistance / lengths.projectStep - index;
       const advance = segment(turn, 0, .82);
-      item.style.setProperty('--stack-y', ((1 - advance) * projectGeometry.stackTravel) + 'px');
+      const translate = '0 calc(' + ((1 - advance) * projectGeometry.stackTravel) + 'px + var(--stack-step))';
+      if (item.style.translate !== translate) item.style.translate = translate;
       item.style.visibility = turn > 0 ? 'visible' : 'hidden';
       if (advance >= 1) active = item;
     });
-    for (const item of [card, ...stack]) item.inert = item !== active;
-
-    paintExpertise(distance);
-    expertise.style.visibility = revealExpertise < .44 || revealProjects >= .92 ? 'hidden' : 'visible';
-    expertise.inert = revealExpertise < .86 || revealProjects > .15;
-    project.style.visibility = revealProjects > 0 ? 'visible' : 'hidden';
-    project.inert = revealProjects < .93;
-    paintProject(revealProjects);
+    for (const item of [card, ...stack]) item.toggleAttribute('inert', item !== active);
   }
 
   function init() {
@@ -350,7 +360,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     for (const item of [card, ...stack]) {
       item.inert = false;
       item.style.removeProperty("visibility");
-      item.style.removeProperty("--stack-y");
+      item.style.removeProperty("translate");
     }
     projectShowcase.id = 'projets';
     projectShowcase.classList.remove('v2-project-continuation');

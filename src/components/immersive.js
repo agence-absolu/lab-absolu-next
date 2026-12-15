@@ -59,7 +59,9 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     dx: 0, dy: 0,
   }));
   let origin;
+  let lastRadius;
   function measureWave() {
+    lastRadius = undefined;
     origin = portalGeometry();
     const heroBox = hero.getBoundingClientRect();
     for (const item of displaced) {
@@ -79,6 +81,8 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
 
   function pushWave() {
     const radius = homepageV2 && !portalStarted ? 0 : 5 * Number(gsap.getProperty(dot, 'scale'));
+    if (radius === lastRadius) return;
+    lastRadius = radius;
     for (const item of displaced) {
       const advance = gsap.utils.clamp(0, 1, (radius - item.contact + 30) / 164);
       const displacement = item.amplitude * Math.sin(advance * Math.PI / 2);

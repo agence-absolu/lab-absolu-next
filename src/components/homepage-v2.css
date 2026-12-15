@@ -297,7 +297,7 @@
   z-index: 3;
   width: min(100%, 1140px);
   margin-inline: auto;
-  translate: 0 calc(var(--stack-y, 110%) + var(--stack-step));
+  translate: 0 calc(110% + var(--stack-step));
 }
 .homepage-v2 .v2-camera-project .case-target:nth-child(1) { --stack-step: 12px; }
 .homepage-v2 .v2-camera-project .case-target:nth-child(2) { --stack-step: 24px; }

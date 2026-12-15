@@ -47,7 +47,8 @@ function updateRail() {
   const footerDark = atBottom || (footer.closest('.v2-footer-frame')
     ? footer.hasAttribute('data-rail-dark') : coversRailCenter(footer));
   const heroDark = !hero.hasAttribute('data-portal-covered') && coversRailCenter(hero);
-  page.dataset.railTheme = footerDark || heroDark ? 'light-ink' : 'paper';
+  const theme = footerDark || heroDark ? 'light-ink' : 'paper';
+  if (page.dataset.railTheme !== theme) page.dataset.railTheme = theme;
   page.toggleAttribute('data-in-footer', atBottom || (footer.closest('.v2-footer-frame')
     ? footer.hasAttribute('data-revealed') : coversRailCenter(footer)));
   updateQueued = false;

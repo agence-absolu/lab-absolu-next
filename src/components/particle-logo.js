@@ -57,6 +57,8 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
       if (target === 0 && bend < .003) bend = 0;
       const maxDrop = Math.min(16, Math.max(7, width * .014));
       const activePointer = bend > 0 ? null : pointer;
+      const reach = 56 + portalRadius * 2.8;
+      const waveAmplitude = Math.min(340, 18 + portalRadius * .62);
       let moving = (footerEntrance === null && elapsed < 820) || target > 0 || bend > 0;
 
       context.clearRect(0, 0, width, height);
@@ -74,13 +76,10 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
         const dy = activePointer && !point.portalOrigin ? y - activePointer.y : 0;
         const distance = Math.hypot(dx, dy);
         const push = distance > 0 ? (1 - clamp(distance / 104)) ** 2 * 48 / distance : 0;
-        const waveX = (point.x - portalParticle.x) * scale;
-        const waveY = (point.y - portalParticle.y) * scale;
-        const waveDistance = Math.hypot(waveX, waveY);
-        const reach = 56 + portalRadius * 2.8;
+        const { waveX, waveY, waveDistance } = point;
         const falloff = 1 - clamp(waveDistance / reach);
         const waveForce = portalRadius > 6 && waveDistance > 0
-          ? falloff ** 2 * Math.min(340, 18 + portalRadius * .62) / waveDistance
+          ? falloff ** 2 * waveAmplitude / waveDistance
           : 0;
         const radius = point.radius * scale;
         const clearance = portalRadius + radius + 3;
@@ -109,6 +108,11 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
       ({ width, height } = canvas.getBoundingClientRect());
       const wordmark = logoElement.getBoundingClientRect();
       scale = wordmark.width / 1267;
+      for (const point of points) {
+        point.waveX = (point.x - portalParticle.x) * scale;
+        point.waveY = (point.y - portalParticle.y) * scale;
+        point.waveDistance = Math.hypot(point.waveX, point.waveY);
+      }
       paddingX = (width - wordmark.width) / 2;
       paddingY = (height - wordmark.height) / 2;
       const density = Math.min(devicePixelRatio || 1, 2);

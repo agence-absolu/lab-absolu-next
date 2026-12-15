@@ -22,6 +22,8 @@ export function mountFooterPortal(page) {
   const ease = gsap.parseEase('power2.inOut');
   const events = new AbortController();
   let portalTravel;
+  let geometry;
+  let lastAdvance;
   const transition = ScrollTrigger.create({
     id: 'absolu-footer-portal',
     trigger: track,
@@ -36,6 +38,7 @@ export function mountFooterPortal(page) {
     onRefresh(trigger) {
       const height = frame.clientHeight;
       portalTravel = gsap.utils.clamp(500, 850, height * .85);
+      measurePortal();
       paint(trigger);
     },
   });
@@ -67,19 +70,9 @@ export function mountFooterPortal(page) {
     const entrance = clamp((advance - .64) / .34);
     setLogoEntrance(entrance);
     const opened = advance >= 1;
-    const frameBox = frame.getBoundingClientRect();
-    const pointBox = point.getBoundingClientRect();
-    const railBox = rail.getBoundingClientRect();
-    const x = pointBox.left + pointBox.width / 2 - frameBox.left;
-    const y = pointBox.bottom - pointBox.height * .25 - frameBox.top;
-    const maxRadius = Math.hypot(
-      Math.max(Math.abs(x), Math.abs(frameBox.width - x)),
-      Math.max(Math.abs(y), Math.abs(frameBox.height - y)),
-    );
-    const railDistance = Math.hypot(
-      railBox.left + railBox.width / 2 - frameBox.left - x,
-      railBox.top + railBox.height / 2 - frameBox.top - y,
-    );
+    if (advance === lastAdvance) return;
+    lastAdvance = advance;
+    const { x, y, maxRadius, railDistance } = geometry;
     const radius = gsap.utils.interpolate(5, maxRadius + 5, ease(advance));
     footer.style.clipPath = advance > 0 && !opened ? 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' : '';
     footer.style.visibility = advance > 0 ? 'visible' : 'hidden';
@@ -91,6 +84,30 @@ export function mountFooterPortal(page) {
     faq.style.visibility = advance < .78 ? '' : 'hidden';
     faq.inert = advance > .2;
   }
+
+  function measurePortal() {
+    const frameBox = frame.getBoundingClientRect();
+    const pointBox = point.getBoundingClientRect();
+    const railBox = rail.getBoundingClientRect();
+    const x = pointBox.left + pointBox.width / 2 - frameBox.left;
+    const y = pointBox.bottom - pointBox.height * .25 - frameBox.top;
+    const maxRadius = Math.hypot(
+      Math.max(Math.abs(x), Math.abs(frameBox.width - x)),
+      Math.max(Math.abs(y), Math.abs(frameBox.height - y)),
+    );
+    const railDistance = Math.hypot(
+      railBox.left + railBox.width / 2 - frameBox.left - x,
+      railBox.top + railBox.height / 2 - y,
+    );
+    geometry = { x, y, maxRadius, railDistance };
+    lastAdvance = undefined;
+  }
+
+  const resize = new ResizeObserver(() => {
+    measurePortal();
+    paint(transition);
+  });
+  resize.observe(faq.querySelector(".skills-panel"));
 
   function goToFooter() {
     if (location.hash === '#contact') jumpToHomepagePosition(transition.start + portalTravel);
@@ -104,6 +121,7 @@ export function mountFooterPortal(page) {
 
   return () => {
     events.abort();
+    resize.disconnect();
     transition.kill();
     setLogoEntrance(null);
     track.before(faq);
