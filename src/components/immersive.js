@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { logoWidth, portalParticle } from './portal-particle';
 import { mountFixedCamera } from './homepage-v2-camera';
 import { splitTitle } from './split-titles';
+import { mountHeroWave } from './hero-wave';
 
 gsap.registerPlugin(ScrollTrigger);
 const page = document.querySelector('.immersive-page');
@@ -77,11 +78,19 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     y: gsap.quickSetter(element, 'y', 'px'),
     dx: 0, dy: 0,
   }));
+  // homepage-v2 : ces éléments ne bougent pas, ils ondulent (surcouche WebGL).
+  const heroWave = homepageV2 ? mountHeroWave({
+    hero,
+    // Ce que la capture remplace : tout le hero sauf le logo.
+    elements: [intro, hero.querySelector('.hero-art')].filter(Boolean),
+    origin: () => portalGeometry(),
+  }) : undefined;
   let origin;
   let lastRadius;
   function measureWave() {
     lastRadius = undefined;
     origin = portalGeometry();
+    heroWave?.refresh();
     const heroBox = hero.getBoundingClientRect();
     for (const item of displaced) {
       const box = item.element.getBoundingClientRect();
@@ -110,6 +119,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       item.x(item.dx);
       item.y(item.dy);
     }
+    heroWave?.update(radius);
     logo.dispatchEvent(new CustomEvent('portal-wave', { detail: radius }));
   }
   measureWave();
@@ -321,6 +331,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   return () => {
     camera?.destroy();
+    heroWave?.destroy();
     heroLinks.forEach(link => { link.inert = false; });
     hero.removeAttribute('data-portal-covered');
     for (const item of displaced) gsap.set(item.element, { clearProps: 'transform' });
