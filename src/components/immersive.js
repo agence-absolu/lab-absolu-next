@@ -28,16 +28,14 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   const statementSplit = splitTitle(statement.querySelector('.statement-text'));
   const tokens = statementSplit.words;
   const tokenChars = tokens.map(word => statementSplit.chars.filter(char => word.contains(char)));
-  // « L'agence » et « Dès » : le point de lecture ne les parcourt pas (il part
-  // de la fin de « Dès »). Ils s'écrivent lettre par lettre quand la scène
-  // devient visible, et s'effacent à l'envers si l'on remonte.
+  // « L'agence », hors du parcours du point de lecture : il s'écrit lettre par
+  // lettre quand la scène devient visible, et s'efface à l'envers si l'on remonte.
   const eyebrow = statement.querySelector(':scope > .eyebrow');
-  const introTargets = [
-    ...(eyebrow ? [...eyebrow.querySelectorAll(':scope > i'), ...splitTitle(eyebrow).chars] : []),
-    ...tokenChars[0],
-  ];
+  const introTargets = eyebrow
+    ? [...eyebrow.querySelectorAll(':scope > i'), ...splitTitle(eyebrow).chars]
+    : [];
   const statementIntro = gsap.fromTo(introTargets, { opacity: 0 }, {
-    opacity: 1, duration: .3, ease: 'none', stagger: .035, paused: true,
+    opacity: 1, duration: .25, ease: 'none', stagger: .025, paused: true,
   });
   let readingReady = false;
   const readingDot = statement.querySelector('.statement-dot');
@@ -159,7 +157,11 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   let revealTimeline;
   function locateWords() {
     const frame = statement.getBoundingClientRect();
-    readingPositions = tokens.map(token => {
+    // Le point part juste avant le premier mot pour le balayer lui aussi, puis
+    // s'arrête après chaque mot.
+    const first = tokens[0].getBoundingClientRect();
+    const start = { x: first.left - frame.left - 14, y: first.top - frame.top + first.height * .72 };
+    readingPositions = [start, ...tokens.map(token => {
       const punctuation = camera && token.querySelector('.statement-punctuation');
       if (punctuation) {
         const mark = punctuation.getBoundingClientRect();
@@ -170,7 +172,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       }
       const bounds = token.getBoundingClientRect();
       return { x: bounds.right - frame.left + 5, y: bounds.top - frame.top + bounds.height * .72 };
-    });
+    })];
     if (camera) locateReadingPath();
     buildReveal();
   }
@@ -190,12 +192,13 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   }
 
   // Apparition caractère par caractère, dans l'unité de reading.progress :
-  // chaque mot se dévoile pendant que le point le parcourt, de l'arrivée sur le
-  // mot précédent à l'arrivée sur le sien. Le premier est déjà lu au départ.
+  // chaque mot se dévoile pendant que le point le parcourt, de son arrêt
+  // précédent (juste avant le premier mot, pour celui-ci) au sien.
   function buildReveal() {
     revealTimeline?.kill();
     revealTimeline = gsap.timeline({ paused: true });
-    const last = tokens.length - 1;
+    const last = readingPositions.length - 1;
+    // Avancée de reading.progress à l'arrivée du point sur l'arrêt « index ».
     const arrival = index => {
       if (index >= last) return 1;
       if (!camera || !readingPath.length) return index / last;
@@ -203,9 +206,8 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       return part ? (part.from + part.length) / readingLength : 0;
     };
     tokenChars.forEach((chars, index) => {
-      if (!index) return;
-      const start = arrival(index - 1);
-      const span = arrival(index) - start;
+      const start = arrival(index);
+      const span = arrival(index + 1) - start;
       const each = span * .5;
       revealTimeline.fromTo(chars, { opacity: 0 }, {
         opacity: 1, ease: 'none', duration: each,
@@ -217,7 +219,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   function revealWords() {
     const complete = reading.progress >= 1;
     readingScene.classList.toggle('reading-complete', camera ? complete : reading.progress > .9);
-    const position = reading.progress * (tokens.length - 1);
+    const position = reading.progress * (readingPositions.length - 1);
     let index = Math.floor(position);
     let fraction = position - index;
     let wraps = false;
@@ -250,7 +252,9 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       trigger: camera?.track ?? readingScene,
       start: 'top top',
       end: camera ? () => '+=' + camera.readingDistance() : 'bottom bottom',
-      scrub: true,
+      // Même retard d'une seconde que le cercle sur homepage-v2 : la lecture
+      // démarre quand la scène apparaît, au lieu d'avoir pris de l'avance.
+      scrub: homepageV2 ? 1 : true,
       onRefresh: () => { locateWords(); revealWords(); },
     },
   });
