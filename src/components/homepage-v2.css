@@ -291,6 +291,9 @@
   padding-bottom: 48px;
 }
 .homepage-v2 .v2-camera-project .handoff-track > .case-grid { display: contents; }
+/* Cartes de l'empilement déplacées à chaque image (paintStack, homepage-v2-camera.js) :
+   un calque chacune, pour les faire glisser au lieu de les redessiner. */
+.homepage-v2 .v2-camera-project .case-grid > * { will-change: transform; }
 .homepage-v2 .v2-camera-project .handoff-track .case-target {
   position: absolute;
   inset: 0;
