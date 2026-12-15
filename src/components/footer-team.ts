@@ -1,6 +1,8 @@
+import { asset } from '../asset';
+
 export const footerTeam = [
   {
-    "src": "/media/homepage-v2/footer-josephine.webp",
+    "src": asset("/media/homepage-v2/footer-josephine.webp"),
     "name": "Joséphine DE-BECDELIEVRE",
     "color": "#3e78ff",
     "top": -45.51,
@@ -9,7 +11,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-2.webp",
+    "src": asset("/media/homepage-v2/team/portrait-2.webp"),
     "name": "Wahiba KHADRI",
     "color": "#ffaed1",
     "top": -41.69,
@@ -18,7 +20,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-3.webp",
+    "src": asset("/media/homepage-v2/team/portrait-3.webp"),
     "name": "Cindy LE-FLOCH",
     "color": "#ffaed1",
     "top": -41.57,
@@ -27,7 +29,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-4.webp",
+    "src": asset("/media/homepage-v2/team/portrait-4.webp"),
     "name": "Pierre ODOUL",
     "color": "#e8ff00",
     "top": -31.46,
@@ -36,7 +38,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-5.webp",
+    "src": asset("/media/homepage-v2/team/portrait-5.webp"),
     "name": "Paul HAQUETTE",
     "color": "#3e78ff",
     "top": -45.51,
@@ -45,7 +47,7 @@ export const footerTeam = [
     "ratio": 1.0048
   },
   {
-    "src": "/media/homepage-v2/team/portrait-6.webp",
+    "src": asset("/media/homepage-v2/team/portrait-6.webp"),
     "name": "Oriane LERASLE",
     "color": "#3e78ff",
     "top": -38.76,
@@ -54,7 +56,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-7.webp",
+    "src": asset("/media/homepage-v2/team/portrait-7.webp"),
     "name": "Agathe GUELLEC",
     "color": "#ffaed1",
     "top": -34.21,
@@ -63,7 +65,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-8.webp",
+    "src": asset("/media/homepage-v2/team/portrait-8.webp"),
     "name": "Neo",
     "color": "#e8ff00",
     "top": -56.18,
@@ -72,7 +74,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-9.webp",
+    "src": asset("/media/homepage-v2/team/portrait-9.webp"),
     "name": "Maxime BOUVIER",
     "color": "#3e78ff",
     "top": -42.61,
@@ -81,7 +83,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-10.webp",
+    "src": asset("/media/homepage-v2/team/portrait-10.webp"),
     "name": "Matthieu REBILLARD",
     "color": "#ffaed1",
     "top": -44.38,
@@ -90,7 +92,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-11.webp",
+    "src": asset("/media/homepage-v2/team/portrait-11.webp"),
     "name": "Mathilde GAVORY",
     "color": "#ffaed1",
     "top": -37.02,
@@ -99,7 +101,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-12.webp",
+    "src": asset("/media/homepage-v2/team/portrait-12.webp"),
     "name": "Charlène REYDY",
     "color": "#ffaed1",
     "top": -38.2,
@@ -108,7 +110,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-13.webp",
+    "src": asset("/media/homepage-v2/team/portrait-13.webp"),
     "name": "Louis DEVINEAU",
     "color": "#ffaed1",
     "top": -45.42,
@@ -117,7 +119,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-14.webp",
+    "src": asset("/media/homepage-v2/team/portrait-14.webp"),
     "name": "Benjamin JOLY",
     "color": "#e8ff00",
     "top": -39.23,
@@ -126,7 +128,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-15.webp",
+    "src": asset("/media/homepage-v2/team/portrait-15.webp"),
     "name": "Julie RUAUX",
     "color": "#ffaed1",
     "top": -43.75,
@@ -135,7 +137,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-16.webp",
+    "src": asset("/media/homepage-v2/team/portrait-16.webp"),
     "name": "Joy EVEILLARD",
     "color": "#e8ff00",
     "top": -52.73,
@@ -144,7 +146,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-17.webp",
+    "src": asset("/media/homepage-v2/team/portrait-17.webp"),
     "name": "Frédéric MAY",
     "color": "#3e78ff",
     "top": -34.2,
@@ -153,7 +155,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-18.webp",
+    "src": asset("/media/homepage-v2/team/portrait-18.webp"),
     "name": "Emma HERVÉ",
     "color": "#e8ff00",
     "top": -38.14,
@@ -162,7 +164,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-19.webp",
+    "src": asset("/media/homepage-v2/team/portrait-19.webp"),
     "name": "David GOURDET",
     "color": "#ffaed1",
     "top": -37.56,
@@ -171,7 +173,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-20.webp",
+    "src": asset("/media/homepage-v2/team/portrait-20.webp"),
     "name": "Coralie MONTEVIL",
     "color": "#3e78ff",
     "top": -37.56,
@@ -180,7 +182,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-21.webp",
+    "src": asset("/media/homepage-v2/team/portrait-21.webp"),
     "name": "Clotilde SCIALLANO",
     "color": "#e8ff00",
     "top": -39.81,
@@ -189,7 +191,7 @@ export const footerTeam = [
     "ratio": 1
   },
   {
-    "src": "/media/homepage-v2/team/portrait-22.webp",
+    "src": asset("/media/homepage-v2/team/portrait-22.webp"),
     "name": "Pierre ODOUL",
     "color": "#e8ff00",
     "top": -26.33,

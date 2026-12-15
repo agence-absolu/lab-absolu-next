@@ -1,4 +1,5 @@
 ---
+import { asset } from '../asset';
 import { clients, martiniqueQuote, martiniqueAttribution } from './client-reference-data';
 ---
 <div class="reference-band">
@@ -6,10 +7,10 @@ import { clients, martiniqueQuote, martiniqueAttribution } from './client-refere
   <div class="client-strip" tabindex="0" role="region" aria-label="Logos des clients. Utilisez les flèches pour les faire défiler.">
     {clients.map(({ id, name }) => id === 'martinique' ? (
       <button type="button" class="client-logo" aria-label={name} aria-expanded="false" aria-controls="reference-martinique">
-        <img src={`/media/clients-lmwr/${id}.png`} alt="" loading="lazy" draggable="false" />
+        <img src={asset(`/media/clients-lmwr/${id}.png`)} alt="" loading="lazy" draggable="false" />
       </button>
     ) : (
-      <div class="client-logo"><img src={`/media/clients-lmwr/${id}.png`} alt={name} loading="lazy" draggable="false" /></div>
+      <div class="client-logo"><img src={asset(`/media/clients-lmwr/${id}.png`)} alt={name} loading="lazy" draggable="false" /></div>
     ))}
   </div>
   <div class="client-responses" aria-live="polite">

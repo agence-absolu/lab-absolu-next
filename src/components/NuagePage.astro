@@ -1,4 +1,5 @@
 ---
+import { asset } from '../asset';
 import HomepageCta from "./HomepageCta.astro";
 import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-600.css';
@@ -16,7 +17,7 @@ const cases = [
   { title: 'Martinique Tourisme', prefix: 'La', name: 'Martinique', image: 'martinique.png', label: ['Valorisation de la destination','& expérience digitale'], url: allProjects + '/martinique-tourisme', description: 'Valoriser la destination au-delà de son image balnéaire. Absolu a réuni les offres touristiques et des conseils de visite dans un hub qui accompagne les voyageurs avant et pendant leur séjour.' },
   { title: 'Les Arcs', prefix: 'Les', name: 'Arcs', image: 'arcs.png', url: allProjects + '/les-arcs', label: ['Plateforme &','expérience territoriale'], description: 'Refonte de plateforme et expérience territoriale.' },
   { title: 'Le Guérandais', prefix: 'Le', name: 'Guérandais', image: 'guerandais.png', label: ['Plateforme &','expérience territoriale'], url: allProjects + '/le-guerandais', description: 'Rendre lisible l’offre de sels et valoriser le travail des paludiers. Le site associe récits, recettes et fiches produit sur une plateforme conçue pour la recherche et la découverte.' },
-  { title: 'Diager', prefix: '', name: 'Diager', image: 'diager.png', url: '/absolu-logo-billes/diager/', label: ['Refonte de plateforme','& mise en valeur de la marque'], description: 'Refonte de plateforme et mise en valeur de la marque.' },
+  { title: 'Diager', prefix: '', name: 'Diager', image: 'diager.png', url: asset('/absolu-logo-billes/diager/'), label: ['Refonte de plateforme','& mise en valeur de la marque'], description: 'Refonte de plateforme et mise en valeur de la marque.' },
 ];
 const statement = 'Dès le brief, nous pensons ensemble ce que votre site doit raconter, comment on l’utilise et comment on le trouve.';
 const statementPhrases = ['Dès le brief, nous pensons ensemble', 'ce que votre site doit raconter,', 'comment on l’utilise', 'et comment on le trouve.'];
@@ -36,14 +37,14 @@ const connections: Record<string, string> = {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <meta name="description" content="Absolu, agence digitale du groupe LMWR. Stratégie, design, développement et acquisition." />
-  <link rel="icon" href="/media/rail-6.svg" type="image/svg+xml" />
+  <link rel="icon" href={asset("/media/rail-6.svg")} type="image/svg+xml" />
   <title>{immersive ? "Absolu — Expérience immersive" : "Absolu — Variante nuage de points"}</title>
 </head>
 <body class:list={[figma && "figma-variant", billes && "logo-billes-page", immersive && "immersive-page", homepageV2 && "homepage-v2"]} data-rail-theme={homepageV2 ? "light-ink" : undefined}>
   <a class="skip" href="#contenu">Aller au contenu</a>
   {!figma && !billes && <div class="studio-stage">
   <header class="top shell">
-    <a class="brand" href="#accueil" aria-label="Absolu, accueil"><img src="/media/rail-6.svg" alt="" width="48" height="34" /></a>
+    <a class="brand" href="#accueil" aria-label="Absolu, accueil"><img src={asset("/media/rail-6.svg")} alt="" width="48" height="34" /></a>
     <nav aria-label="Navigation principale">
       <a href="#agence">L’agence</a>
       <a href="#projets">Projets</a>
@@ -83,7 +84,7 @@ const connections: Record<string, string> = {
       <aside class="hero-case">
         <p class="eyebrow"><i></i> À la une</p>
         <a href={cases[0].url}>
-          <div class="case-thumb"><img src="/media/cases-figma/martinique.png" alt="" /><span aria-hidden="true">↗</span></div>
+          <div class="case-thumb"><img src={asset("/media/cases-figma/martinique.png")} alt="" /><span aria-hidden="true">↗</span></div>
           <h2>{cases[0].title}</h2>
         </a>
       </aside>
@@ -109,7 +110,7 @@ const connections: Record<string, string> = {
 
     <section class="skills shell" id="expertises" aria-labelledby="skills-title">
       <div class="skills-panel">
-        <div class="skills-copy"><h2 id="skills-title">Ce que nous<br />faisons<span class={homepageV2 ? "expertises-point" : undefined}>.</span></h2><p>Des expertises qui avancent ensemble.</p>{homepageV2 ? <HomepageCta href={contact}>Parlons de votre projet</HomepageCta> : <a class={billes ? "circle-cta" : "text-link"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src="/media/hero-figma/hero-arrow.svg" alt="" width="24" height="24" /> : "↗"}</span>}Parlons de votre projet{!billes && <span aria-hidden="true">↗</span>}</a>}</div>
+        <div class="skills-copy"><h2 id="skills-title">Ce que nous<br />faisons<span class={homepageV2 ? "expertises-point" : undefined}>.</span></h2><p>Des expertises qui avancent ensemble.</p>{homepageV2 ? <HomepageCta href={contact}>Parlons de votre projet</HomepageCta> : <a class={billes ? "circle-cta" : "text-link"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src={asset("/media/hero-figma/hero-arrow.svg")} alt="" width="24" height="24" /> : "↗"}</span>}Parlons de votre projet{!billes && <span aria-hidden="true">↗</span>}</a>}</div>
         <div class="skills-list">
           {expertise.map(({ id, name, description }, index) => (
             <details id={id} name="absolu-expertise" open={index === 0}>
@@ -149,10 +150,10 @@ const connections: Record<string, string> = {
           </h2>
           <p>Un brief, une refonte en tête ou une question ?</p>
         </div> : <div><h2>Parlons de<br />votre projet<span>.</span></h2><p>Un brief, une refonte en tête ou une question ?</p></div>}
-        <a class={billes ? "circle-cta" : "button"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src="/media/hero-figma/hero-arrow.svg" alt="" width="24" height="24" /> : "↗"}</span>}Contacter Absolu{!billes && <span aria-hidden="true">↗</span>}</a>
+        <a class={billes ? "circle-cta" : "button"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src={asset("/media/hero-figma/hero-arrow.svg")} alt="" width="24" height="24" /> : "↗"}</span>}Contacter Absolu{!billes && <span aria-hidden="true">↗</span>}</a>
       </div>
       <div class="footer-bottom">
-        <a class="brand" href="#accueil" aria-label="Absolu, revenir en haut"><img src="/media/rail-6.svg" alt="" width="48" height="34" /></a>
+        <a class="brand" href="#accueil" aria-label="Absolu, revenir en haut"><img src={asset("/media/rail-6.svg")} alt="" width="48" height="34" /></a>
         <span>Nantes et Paris</span>
         {!immersive && <a href={legal}>Mentions légales</a>}
         <a href="#accueil">Retour en haut <span aria-hidden="true">↑</span></a>

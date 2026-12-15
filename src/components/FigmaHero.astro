@@ -1,10 +1,11 @@
 ---
+import { asset } from '../asset';
 import points from './figma-points.svg?raw';
 import { contact } from '../content';
 ---
 <section class="hero figma-hero" id="accueil" aria-labelledby="titre">
   <header class="figma-rail">
-    <a class="brand" href="#accueil" aria-label="Absolu, accueil"><img src="/media/rail-6.svg" alt="" width="44" height="32" /></a>
+    <a class="brand" href="#accueil" aria-label="Absolu, accueil"><img src={asset("/media/rail-6.svg")} alt="" width="44" height="32" /></a>
     <nav aria-label="Navigation principale">
       <a href="#agence">Agence</a>
       <a href="#projets">Projets</a>
@@ -25,7 +26,7 @@ import { contact } from '../content';
   </figure>
   <div class="figma-yellow" data-opening-tile aria-hidden="true"></div>
   <p class="figma-coordinates" data-opening-tile>47°13′ N<br />1°33′ O · Nantes</p>
-  <div class="figma-portrait"><img src="/media/hero-figma/portrait.webp" alt="" fetchpriority="high" /></div>
+  <div class="figma-portrait"><img src={asset("/media/hero-figma/portrait.webp")} alt="" fetchpriority="high" /></div>
   <div class="figma-pills" data-opening-tile>
     <a href="#strategie"><span aria-hidden="true">↗</span> Stratégie</a>
     <a href="#design"><span aria-hidden="true">↗</span> Design</a>
@@ -33,18 +34,18 @@ import { contact } from '../content';
     <a href="#acquisition"><span aria-hidden="true">↗</span> Acquisition</a>
   </div>
   <button type="button" class="figma-reel" data-reel-open data-opening-tile>
-    <img src="/media/showreel-poster.webp" alt="" />
+    <img src={asset("/media/showreel-poster.webp")} alt="" />
     <span><span aria-hidden="true">▶</span> Showreel</span>
   </button>
   <a class="figma-feature" href="#projets" data-feature-case="1" data-opening-tile>
-    <img src="/media/hero-figma/arcs.webp" alt="" />
+    <img src={asset("/media/hero-figma/arcs.webp")} alt="" />
     <span class="figma-feature-title">Les <em>Arcs</em></span>
     <span class="figma-feature-label">Refonte de plateforme</span>
     <span class="figma-feature-arrow" aria-hidden="true">↗</span>
   </a>
   <dialog class="figma-dialog">
     <form method="dialog"><button type="submit" aria-label="Fermer le showreel">×</button></form>
-    <video src="/media/showreel.mp4" poster="/media/showreel-poster.webp" controls playsinline preload="none" aria-label="Showreel Absolu"></video>
+    <video src={asset("/media/showreel.mp4")} poster={asset("/media/showreel-poster.webp")} controls playsinline preload="none" aria-label="Showreel Absolu"></video>
   </dialog>
 </section>
 <style is:global>

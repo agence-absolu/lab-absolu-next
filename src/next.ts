@@ -1,3 +1,4 @@
+import { asset } from './asset';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -140,7 +141,7 @@ media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () 
     transform({ x: -panel.offsetWidth * .28 * (1 - p), scale: 1 + .68 * (1 - p) });
     const play = p > .12 && p < .62 && !dialog.open && !document.hidden;
     if (play && !active) {
-      if (!preview.src) preview.src = '/media/reel-preview.mp4';
+      if (!preview.src) preview.src = asset('/media/reel-preview.mp4');
       else if (preview.ended) preview.currentTime = 0;
       preview.play().catch(() => {});
     } else if (!play && active) {

@@ -1,4 +1,5 @@
 ---
+import { asset } from '../asset';
 import HomepageCta from "./HomepageCta.astro";
 import { allProjects } from '../content';
 interface Props {
@@ -10,12 +11,12 @@ interface Props {
 const { cases, billes, immersive, homepageV2 } = Astro.props;
 ---
 <section class="projects shell" id="projets" aria-labelledby="projects-title">
-      <div class="section-head"><h2 id="projects-title">{homepageV2 ? "Nos projets." : "Les projets."}</h2>{homepageV2 ? <HomepageCta href={allProjects} variant="tab">Tous nos projets</HomepageCta> : <a class={billes ? "circle-cta" : "text-link"} href={allProjects}>{billes && <span aria-hidden="true">{immersive ? <img src="/media/hero-figma/hero-arrow.svg" alt="" width="24" height="24" /> : "↗"}</span>}Tous les projets{!billes && <span aria-hidden="true">↗</span>}</a>}</div>
+      <div class="section-head"><h2 id="projects-title">{homepageV2 ? "Nos projets." : "Les projets."}</h2>{homepageV2 ? <HomepageCta href={allProjects} variant="tab">Tous nos projets</HomepageCta> : <a class={billes ? "circle-cta" : "text-link"} href={allProjects}>{billes && <span aria-hidden="true">{immersive ? <img src={asset("/media/hero-figma/hero-arrow.svg")} alt="" width="24" height="24" /> : "↗"}</span>}Tous les projets{!billes && <span aria-hidden="true">↗</span>}</a>}</div>
             {immersive && <div class="handoff-track"><a class="project-handoff" href={cases[1].url} aria-label="Découvrir le projet Les Arcs">
-        <img src="/media/hero-figma/arcs.webp" alt="" width="1152" height="533" loading="lazy" />
+        <img src={asset("/media/hero-figma/arcs.webp")} alt="" width="1152" height="533" loading="lazy" />
         <span class="case-category">Refonte site</span>
         <span class="handoff-title">Les <em>Arcs</em></span>
-        <span class="handoff-meta"><span>{cases[1].label[0]}<br />{cases[1].label[1]}<small>Donner envie de découvrir le territoire et aider les visiteurs à préparer leur séjour.</small></span><img src={homepageV2 ? "/media/homepage-v2/case-open.svg" : "/media/cases-figma/arrow.svg"} alt="" width="24" height="24" /></span>
+        <span class="handoff-meta"><span>{cases[1].label[0]}<br />{cases[1].label[1]}<small>Donner envie de découvrir le territoire et aider les visiteurs à préparer leur séjour.</small></span><img src={homepageV2 ? asset("/media/homepage-v2/case-open.svg") : asset("/media/cases-figma/arrow.svg")} alt="" width="24" height="24" /></span>
       </a></div>}
       <div class="case-grid" aria-label="Choisir le projet à découvrir">
         {cases.map(({ title, prefix, name, image, label, url }, index) => {
@@ -25,12 +26,12 @@ const { cases, billes, immersive, homepageV2 } = Astro.props;
           return (
           <Frame {...(immersive ? { class: "case-target", href: url, "aria-label": title } : {})}>
           <Card class="figma-case" aria-label={immersive ? undefined : title} {...(immersive ? {} : billes ? { href: url } : { type: "button", "data-case": index, "aria-pressed": index === 0, "aria-controls": `cas-detail-${index}` })}>
-            {index === 3 && <img class="case-image" src="/media/cases-figma/guerandais.png" alt="" loading="lazy" decoding="async" />}
-            <img class="case-image" src={`/media/cases-figma/${image}`} alt="" loading="lazy" decoding="async" />
+            {index === 3 && <img class="case-image" src={asset("/media/cases-figma/guerandais.png")} alt="" loading="lazy" decoding="async" />}
+            <img class="case-image" src={asset(`/media/cases-figma/${image}`)} alt="" loading="lazy" decoding="async" />
             <span class="case-category">Refonte site</span>
             <span class="case-bottom">
               <span class="case-name">{prefix && <span>{prefix}</span>}<em>{name}</em></span>
-              <span class="case-meta"><span>{label[0]}<br />{label[1]}</span><img src={homepageV2 ? "/media/homepage-v2/case-open.svg" : "/media/cases-figma/arrow.svg"} alt="" width="24" height="24" /></span>
+              <span class="case-meta"><span>{label[0]}<br />{label[1]}</span><img src={homepageV2 ? asset("/media/homepage-v2/case-open.svg") : asset("/media/cases-figma/arrow.svg")} alt="" width="24" height="24" /></span>
             </span>
           </Card>
           </Frame>

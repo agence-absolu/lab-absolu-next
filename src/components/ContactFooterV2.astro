@@ -1,4 +1,5 @@
 ---
+import { asset } from '../asset';
 import { allProjects, contact, legal } from '../content';
 import { footerTeam } from './footer-team';
 import './contact-footer-v2.css';
@@ -14,11 +15,11 @@ const links = [
 ---
 <footer class="footer contact-footer-v2" id="contact" aria-label="Contacter Absolu">
   <div class="contact-footer-mark">
-    <img src="/media/hero-figma/logo-billes.svg" width="1267" height="272" alt="Absolu" loading="lazy" />
+    <img src={asset("/media/hero-figma/logo-billes.svg")} width="1267" height="272" alt="Absolu" loading="lazy" />
     <canvas aria-hidden="true" hidden></canvas>
   </div>
   <div class="contact-footer-location">
-    <img src="/media/homepage-v2/footer-coordinates.svg" width="34" height="34" alt="" />
+    <img src={asset("/media/homepage-v2/footer-coordinates.svg")} width="34" height="34" alt="" />
     <p>47 . 2184 ° N<br />1 . 5536 ° W<br />NANTES</p>
   </div>
   <div class="contact-footer-pair">
