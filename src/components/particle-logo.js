@@ -24,6 +24,10 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
       bendThreshold: .02 + Math.random() * .12,
       dx: 0,
       dy: 0,
+      // Onde du cercle (homepage-v2) : vitesse relative au front et écart
+      // d'angle propres à chaque bille, pour l'éparpillement.
+      kick: .55 + Math.random() * .85,
+      spin: (Math.random() - .5) * 1.1,
     };
   });
 
@@ -77,25 +81,41 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
         const distance = Math.hypot(dx, dy);
         const push = distance > 0 ? (1 - clamp(distance / 104)) ** 2 * 48 / distance : 0;
         const { waveX, waveY, waveDistance } = point;
-        const falloff = 1 - clamp(waveDistance / reach);
-        const waveForce = portalRadius > 6 && waveDistance > 0
-          ? falloff ** 2 * waveAmplitude / waveDistance
-          : 0;
         const radius = point.radius * scale;
-        const clearance = portalRadius + radius + 3;
-        const contact = solidPortal && portalRadius > 0 && waveDistance > 0;
-        const shoulder = 48;
-        const gap = waveDistance - clearance;
-        const compression = Math.max(0, -gap) + shoulder * .42 * (1 - clamp(Math.max(0, gap) / shoulder)) ** 2;
-        const radial = contact ? compression / waveDistance : waveForce;
-        const targetX = contact ? waveX * radial : dx * push + waveX * radial;
-        const targetY = contact ? waveY * radial : dy * push + waveY * radial;
-        point.dx += (targetX - point.dx) * (contact ? 1 : .2);
-        point.dy += (targetY - point.dy) * (contact ? 1 : .2);
-        if (reduced.matches || Math.hypot(targetX - point.dx, targetY - point.dy) < .05) {
-          point.dx = reduced.matches ? 0 : targetX;
-          point.dy = reduced.matches ? 0 : targetY;
-        } else moving = true;
+        if (solidPortal) {
+          // Onde : quand le front du cercle approche une bille, elle part vers
+          // l'extérieur, chacune avec sa vitesse et un léger écart d'angle. Les
+          // plus rapides devancent le front et s'éparpillent, les autres sont
+          // rattrapées et recouvertes. L'écart ne dépend que du rayon : il ne se
+          // résorbe pas tant que le cercle est ouvert, et s'inverse au retour.
+          const band = 36 + portalRadius * .12;
+          const travel = portalRadius > 6 ? Math.max(0, portalRadius + band - waveDistance) * point.kick : 0;
+          const cos = Math.cos(point.spin);
+          const sin = Math.sin(point.spin);
+          const ux = waveDistance > 0 ? waveX / waveDistance : 0;
+          const uy = waveDistance > 0 ? waveY / waveDistance : 0;
+          const targetX = dx * push + (ux * cos - uy * sin) * travel;
+          const targetY = dy * push + (ux * sin + uy * cos) * travel;
+          point.dx += (targetX - point.dx) * .25;
+          point.dy += (targetY - point.dy) * .25;
+          if (reduced.matches || Math.hypot(targetX - point.dx, targetY - point.dy) < .05) {
+            point.dx = reduced.matches ? 0 : targetX;
+            point.dy = reduced.matches ? 0 : targetY;
+          } else moving = true;
+        } else {
+          const falloff = 1 - clamp(waveDistance / reach);
+          const waveForce = portalRadius > 6 && waveDistance > 0
+            ? falloff ** 2 * waveAmplitude / waveDistance
+            : 0;
+          const targetX = dx * push + waveX * waveForce;
+          const targetY = dy * push + waveY * waveForce;
+          point.dx += (targetX - point.dx) * .2;
+          point.dy += (targetY - point.dy) * .2;
+          if (reduced.matches || Math.hypot(targetX - point.dx, targetY - point.dy) < .05) {
+            point.dx = reduced.matches ? 0 : targetX;
+            point.dy = reduced.matches ? 0 : targetY;
+          } else moving = true;
+        }
 
         context.moveTo(x + point.dx + radius, y + point.dy);
         context.arc(x + point.dx, y + point.dy, radius, 0, 2 * Math.PI);
@@ -104,17 +124,33 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
       if (moving) schedule();
     }
 
+    // homepage-v2 : le canvas couvre tout le hero, pour que les billes
+    // éparpillées par l'onde ne soient coupées nulle part.
+    const stage = solidPortal ? logoElement.closest(".hero") : null;
+    if (stage) canvas.style.pointerEvents = "none";
+
     function resize() {
-      ({ width, height } = canvas.getBoundingClientRect());
       const wordmark = logoElement.getBoundingClientRect();
+      if (stage) {
+        const area = stage.getBoundingClientRect();
+        Object.assign(canvas.style, {
+          inset: "auto",
+          left: area.left - wordmark.left + "px",
+          top: area.top - wordmark.top + "px",
+          width: area.width + "px",
+          height: area.height + "px",
+        });
+      }
+      const bounds = canvas.getBoundingClientRect();
+      ({ width, height } = bounds);
       scale = wordmark.width / 1267;
       for (const point of points) {
         point.waveX = (point.x - portalParticle.x) * scale;
         point.waveY = (point.y - portalParticle.y) * scale;
         point.waveDistance = Math.hypot(point.waveX, point.waveY);
       }
-      paddingX = (width - wordmark.width) / 2;
-      paddingY = (height - wordmark.height) / 2;
+      paddingX = wordmark.left - bounds.left;
+      paddingY = wordmark.top - bounds.top;
       const density = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
@@ -131,7 +167,9 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
     canvas.hidden = false;
     resize();
     logoElement.classList.add("has-particles");
-    new ResizeObserver(resize).observe(logoElement);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(logoElement);
+    if (stage) resizeObserver.observe(stage);
     logoElement.addEventListener("pointermove", event => {
       if (event.pointerType === "touch" || !finePointer.matches || reduced.matches) return;
       const bounds = canvas.getBoundingClientRect();
