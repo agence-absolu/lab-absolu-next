@@ -121,6 +121,8 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   const setReadingX = gsap.quickSetter(readingDot, 'x', 'px');
   const setReadingY = gsap.quickSetter(readingDot, 'y', 'px');
   let readingPositions = [];
+  let readingPath = [];
+  let readingLength = 0;
   let activeWord = -1;
   function locateWords() {
     const frame = statement.getBoundingClientRect();
@@ -136,17 +138,47 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       const bounds = token.getBoundingClientRect();
       return { x: bounds.right - frame.left + 5, y: bounds.top - frame.top + bounds.height * .72 };
     });
+    if (!camera) return;
+    readingLength = 0;
+    readingPath = readingPositions.slice(1).map((there, index) => {
+      const here = readingPositions[index];
+      const width = Math.abs(there.x - here.x);
+      const height = Math.abs(there.y - here.y);
+      const wraps = height > 5;
+      const length = wraps ? Math.max(48, width * .42 + height) : Math.max(10, width);
+      const from = readingLength;
+      readingLength += length;
+      return { from, length, wraps };
+    });
   }
+
   function revealWords() {
-    readingScene.classList.toggle('reading-complete', reading.progress > .9);
+    const complete = reading.progress >= 1;
+    readingScene.classList.toggle('reading-complete', camera ? complete : reading.progress > .9);
     const position = reading.progress * (tokens.length - 1);
-    const index = Math.floor(position);
-    const fraction = position - index;
+    let index = Math.floor(position);
+    let fraction = position - index;
+    let wraps = false;
+    if (camera && !complete && readingPath.length) {
+      const distance = reading.progress * readingLength;
+      index = readingPath.findIndex(part => distance < part.from + part.length);
+      if (index === -1) index = readingPath.length - 1;
+      const part = readingPath[index];
+      fraction = gsap.utils.clamp(0, 1, (distance - part.from) / part.length);
+      wraps = part.wraps;
+    }
     const here = readingPositions[index];
     const there = readingPositions[index + 1] ?? here;
     if (!here) return;
-    setReadingX(gsap.utils.interpolate(here.x, there.x, fraction));
-    setReadingY(gsap.utils.interpolate(here.y, there.y, fraction));
+    const smooth = value => value * value * (3 - 2 * value);
+    const horizontal = wraps ? smooth(fraction) : fraction;
+    // Cross the interline before settling on the next word's baseline.
+    const vertical = wraps
+      ? (smooth(gsap.utils.clamp(0, 1, fraction / .45))
+        + smooth(gsap.utils.clamp(0, 1, (fraction - .55) / .45))) / 2
+      : fraction;
+    setReadingX(gsap.utils.interpolate(here.x, there.x, horizontal));
+    setReadingY(gsap.utils.interpolate(here.y, there.y, vertical));
     if (activeWord !== index) {
       tokens.forEach((token, wordIndex) => token.classList.toggle('is-read', wordIndex <= index));
       activeWord = index;
