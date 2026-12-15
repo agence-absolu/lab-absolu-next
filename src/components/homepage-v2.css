@@ -97,8 +97,10 @@
 .homepage-v2.immersive-page.is-immersive .v2-camera-track {
   position: relative;
   z-index: 2;
-  margin-top: -100svh;
-
+  /* Remonte la scène d'une part de la course du cercle (hauteur de
+     .hero-sequence::after, immersive.css) : la lecture du manifeste démarre
+     avant la fin de l'ouverture. Part réglée par readingLead (immersive.js). */
+  margin-top: calc(-100svh - clamp(210px, 46svh, 490px) * var(--v2-reading-lead, 0));
   pointer-events: none;
 }
 .homepage-v2 .v2-camera-track::after {

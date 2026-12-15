@@ -10,6 +10,9 @@ const query = gsap.matchMedia();
 const homepageV2 = page?.classList.contains('homepage-v2');
 
 const motionPreference = '(prefers-reduced-motion: no-preference)';
+// Part de la course du cercle pendant laquelle le manifeste commence déjà à se
+// lire (homepage-v2) : 0,3 = la lecture démarre à 70 % de l'ouverture.
+const readingLead = homepageV2 ? .3 : 0;
 const immersiveConditions = homepageV2
   ? { motion: motionPreference, camera: '(min-height: 550px)' }
   : { motion: motionPreference };
@@ -30,6 +33,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   const panel = page.querySelector('.skills-panel');
 
   page.classList.add('is-immersive');
+  page.style.setProperty('--v2-reading-lead', readingLead);
   const camera = conditions.camera ? mountFixedCamera({
     readingScene, statement, readingDot, card: handoff,
     expertise: panel.closest('#expertises'),
@@ -112,7 +116,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     if (next !== covered) heroLinks.forEach(link => { link.inert = next; });
     covered = next;
     if (homepageV2) hero.toggleAttribute('data-portal-covered', next);
-    readingScene.classList.toggle('is-reading-ready', progress >= .94);
+    readingScene.classList.toggle('is-reading-ready', progress >= Math.min(.94, 1 - readingLead));
   }
   const portal = gsap.timeline({
     defaults: { ease: 'none' },
@@ -309,6 +313,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     projectsHead.style.removeProperty('opacity');
     projectsHead.style.removeProperty('visibility');
     page.classList.remove('is-immersive');
+    page.style.removeProperty('--v2-reading-lead');
   };
 });
 
