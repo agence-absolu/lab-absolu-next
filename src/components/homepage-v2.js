@@ -1,4 +1,8 @@
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import { useHomepageScroll } from './homepage-v2-scroll';
 import { mountFooterPortal } from './homepage-v2-footer';
 const page = document.querySelector('.homepage-v2');
 const hero = page.querySelector('.hero');
@@ -6,6 +10,30 @@ const footer = page.querySelector('.footer');
 const rail = page.querySelector('.rail');
 const viewport = page.querySelector('.band-viewport');
 const motion = gsap.matchMedia();
+
+motion.add('(pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+  const lenis = new Lenis({
+    lerp: .09,
+    smoothWheel: true,
+    wheelMultiplier: .8,
+    syncTouch: false,
+    autoRaf: false,
+    allowNestedScroll: true,
+    stopInertiaOnNavigate: true,
+  });
+  const unbind = useHomepageScroll(lenis);
+  const tick = time => lenis.raf(time * 1000);
+  const unsubscribe = lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(tick);
+  gsap.ticker.lagSmoothing(0);
+  return () => {
+    unbind();
+    unsubscribe();
+    gsap.ticker.remove(tick);
+    gsap.ticker.lagSmoothing(500, 33);
+    lenis.destroy();
+  };
+});
 
 let updateQueued = false;
 function updateRail() {

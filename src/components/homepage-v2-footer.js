@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { jumpToHomepagePosition } from './homepage-v2-scroll';
 
 export function mountFooterPortal(page) {
   const faq = page.querySelector('.v2-faq');
@@ -92,7 +93,7 @@ export function mountFooterPortal(page) {
   }
 
   function goToFooter() {
-    if (location.hash === '#contact') scrollTo({ top: transition.start + portalTravel, behavior: 'instant' });
+    if (location.hash === '#contact') jumpToHomepagePosition(transition.start + portalTravel);
   }
   window.addEventListener('hashchange', goToFooter, { signal: events.signal });
   document.fonts.ready.then(() => {

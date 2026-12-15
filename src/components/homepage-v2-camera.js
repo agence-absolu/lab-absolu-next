@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { jumpToHomepagePosition } from './homepage-v2-scroll';
 
 const clamp = gsap.utils.clamp(0, 1);
 const blend = gsap.utils.interpolate;
@@ -90,17 +91,24 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const reading = gsap.utils.clamp(520, 1180, height * 1.12);
     const hold = gsap.utils.clamp(220, 390, height * .38);
     const expertiseReveal = gsap.utils.clamp(330, 650, height * (compact ? .63 : .76));
-    const expertiseHold = gsap.utils.clamp(230, 450, height * .46);
-    const projectReveal = gsap.utils.clamp(330, 720, height * (compact ? .68 : .8));
+    const expertiseHold = compact
+      ? gsap.utils.clamp(260, 440, height * .49)
+      : gsap.utils.clamp(490, 740, height * .67);
+    const projectReveal = compact
+      ? gsap.utils.clamp(360, 640, height * .73)
+      : gsap.utils.clamp(660, 1040, height * .98);
     const morphEnd = reading + hold + expertiseReveal + expertiseHold + projectReveal;
-    const projectStep = Math.max(300, height * .64);
+    const projectStep = compact
+      ? gsap.utils.clamp(460, 680, height * .70)
+      : gsap.utils.clamp(900, 1100, height * 1.04);
+    const firstProjectHold = projectStep * .30;
     lengths = {
       reading,
       expertiseStart: reading + hold,
       expertiseEnd: reading + hold + expertiseReveal,
       projectStart: reading + hold + expertiseReveal + expertiseHold,
-      morphEnd, projectStep,
-      end: morphEnd + projectStep * stack.length + hold,
+      morphEnd, projectStep, firstProjectHold,
+      end: morphEnd + firstProjectHold + projectStep * stack.length,
     };
     track.style.setProperty('--v2-camera-travel', lengths.end + 'px');
   }
@@ -121,6 +129,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       diameter: origin.width,
       compact: frameBox.width <= 760,
       width, height,
+      stackTravel: frameBox.bottom - destination.top + 16,
       targetX: destination.left + destination.width / 2 - frameBox.left,
       targetY: destination.top + height / 2 - frameBox.top,
     };
@@ -266,14 +275,14 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const distance = trigger.progress * lengths.end;
     const revealExpertise = segment(distance, lengths.expertiseStart, lengths.expertiseEnd);
     const revealProjects = segment(distance, lengths.projectStart, lengths.morphEnd);
-    const stackDistance = distance - lengths.morphEnd - lengths.projectStep * .22;
+    const stackDistance = distance - lengths.morphEnd - lengths.firstProjectHold;
     let active = card;
     stack.forEach((item, index) => {
       const turn = stackDistance / lengths.projectStep - index;
       const advance = segment(turn, 0, .82);
-      item.style.setProperty('--stack-y', ((1 - advance) * 110) + '%');
+      item.style.setProperty('--stack-y', ((1 - advance) * projectGeometry.stackTravel) + 'px');
       item.style.visibility = turn > 0 ? 'visible' : 'hidden';
-      if (advance >= .76) active = item;
+      if (advance >= 1) active = item;
     });
     for (const item of [card, ...stack]) item.inert = item !== active;
 
@@ -308,7 +317,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       if (!target || (!expertise.contains(target) && target !== project)) return false;
       const to = target === project ? lengths.morphEnd : (lengths.expertiseEnd + lengths.projectStart) / 2;
       if (target instanceof HTMLDetailsElement) target.open = true;
-      window.scrollTo({ top: scrollTrigger.start + to, behavior: 'instant' });
+      jumpToHomepagePosition(scrollTrigger.start + to);
       return true;
     }
 
