@@ -50,7 +50,9 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   const heroLinks = [...hero.querySelectorAll('.featured, .hero-services, .v2-intro')];
   let covered = false;
   let portalStarted = false;
-  const displaced = [
+  // Éléments repoussés par l'onde du cercle. Sur homepage-v2, ce qui entoure
+  // le logo reste en place : seul le logo réagit à l'onde (portal-wave).
+  const displaced = homepageV2 ? [] : [
     [intro ?? hero.querySelector('.hero-copy p'), 78],
     [hero.querySelector('.hero-services'), 105],
     [hero.querySelector('.featured'), 152],
@@ -97,28 +99,34 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     logo.dispatchEvent(new CustomEvent('portal-wave', { detail: radius }));
   }
   measureWave();
-  gsap.timeline({
+  // Scrub d'une seconde : le cercle rattrape le scroll en différé. Tout ce qui
+  // dépend de son avancée suit donc la progression de la timeline, pas celle
+  // du scroll : le manifeste n'apparaît qu'une fois l'écran couvert.
+  function followPortal(progress) {
+    if (homepageV2) {
+      portalStarted = progress > 0;
+      dot.style.opacity = progress > 0 ? '1' : '0';
+    }
+    pushWave();
+    const next = progress > .94;
+    if (next !== covered) heroLinks.forEach(link => { link.inert = next; });
+    covered = next;
+    if (homepageV2) hero.toggleAttribute('data-portal-covered', next);
+    readingScene.classList.toggle('is-reading-ready', progress >= .94);
+  }
+  const portal = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: sequence, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true, onRefresh: measureWave, onUpdate: ({ progress }) => {
-      if (homepageV2) {
-        portalStarted = progress > 0;
-        dot.style.opacity = progress > 0 ? '1' : '0';
-        pushWave();
-      }
-      const next = progress > .94;
-      if (next !== covered) heroLinks.forEach(link => { link.inert = next; });
-      covered = next;
-      if (homepageV2) hero.toggleAttribute('data-portal-covered', next);
-      readingScene.classList.toggle('is-reading-ready', progress >= .94);
-    } },
-    onUpdate: pushWave,
-  })
+    scrollTrigger: { trigger: sequence, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true, onRefresh: measureWave },
+    onUpdate: () => followPortal(portal.progress()),
+  });
+  portal
     .fromTo(dot, {
       x: () => portalGeometry().x - 5, y: () => portalGeometry().y - 5,
       scale: () => portalGeometry().startScale, visibility: 'hidden',
     }, { scale: () => portalGeometry().startScale + 8, visibility: 'visible', duration: .33, ease: 'sine.inOut' })
     .to(dot, { scale: () => portalGeometry().endScale * .42, duration: .34, ease: 'sine.inOut' })
     .to(dot, { scale: () => portalGeometry().endScale, duration: .33, ease: 'sine.in' });
+  followPortal(portal.progress());
 
   const reading = { progress: 0 };
   const setReadingX = gsap.quickSetter(readingDot, 'x', 'px');
@@ -159,14 +167,6 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     });
   }
 
-  function revealWords() {
-    const complete = reading.progress >= 1;
-    readingScene.classList.toggle('reading-complete', camera ? complete : reading.progress > .9);
-    const position = reading.progress * (tokens.length - 1);
-    let index = Math.floor(position);
-    let fraction = position - index;
-    let wraps = false;
-    if (camera && !complete && readingPath.length) {
   // Apparition caractère par caractère, dans l'unité de reading.progress :
   // chaque mot se dévoile pendant que le point le parcourt, de l'arrivée sur le
   // mot précédent à l'arrivée sur le sien. Le premier est déjà lu au départ.
@@ -192,6 +192,14 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     });
   }
 
+  function revealWords() {
+    const complete = reading.progress >= 1;
+    readingScene.classList.toggle('reading-complete', camera ? complete : reading.progress > .9);
+    const position = reading.progress * (tokens.length - 1);
+    let index = Math.floor(position);
+    let fraction = position - index;
+    let wraps = false;
+    if (camera && !complete && readingPath.length) {
       const distance = reading.progress * readingLength;
       index = readingPath.findIndex(part => distance < part.from + part.length);
       if (index === -1) index = readingPath.length - 1;
