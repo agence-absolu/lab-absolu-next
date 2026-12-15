@@ -185,13 +185,10 @@
 .logo-billes-page.immersive-page .statement-dot { display:none }
 .logo-billes-page.immersive-page .statement-phrase { display:inline }
 .logo-billes-page.immersive-page .statement-text, .logo-billes-page.immersive-page .statement-phrase:first-child { font-weight:500 }
-.logo-billes-page.immersive-page .statement-token { display:inline-block;white-space:nowrap }
-.logo-billes-page.immersive-page .is-read { opacity:1 }
 .logo-billes-page.immersive-page.is-immersive .statement-dot {
   display:block;position:absolute;inset:0 auto auto 0;
   width:9px;height:9px;pointer-events:none;border-radius:50%;background:#3e78ff;
 }
-.logo-billes-page.immersive-page.is-immersive .statement-token:not(.is-read) { opacity:0 }
 .logo-billes-page.immersive-page .project-handoff {
   display:flex;flex-direction:column;justify-content:space-between;
 }
@@ -236,7 +233,6 @@
     position:sticky;top:0;display:flex;flex-direction:column;justify-content:center;
     align-items:center;min-height:100svh;padding-block:38px;pointer-events:none;
   }
-  .logo-billes-page.immersive-page .statement-token { transition:opacity .16s linear }
 }
 @media (hover:hover) {
   .logo-billes-page.immersive-page .rail :hover > .rail-icon { transform:translateY(-8px) }

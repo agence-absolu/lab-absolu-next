@@ -98,7 +98,7 @@ const connections: Record<string, string> = {
       <p class="eyebrow"><i></i> L’agence</p>
       <h2 id="statement-title" class="statement-text" aria-label={statement}>
         {immersive ? statementPhrases.map(phrase => (
-          <span class="statement-phrase" aria-hidden="true">{phrase.split(" ").map(word => <><span class="statement-token">{homepageV2 && word === "trouve." ? <>trouve<span class="statement-punctuation">.</span></> : word}</span>{" "}</>)}</span>
+          <><span class="statement-phrase" aria-hidden="true">{homepageV2 && phrase.endsWith(".") ? <>{phrase.slice(0, -1)}<span class="statement-punctuation">.</span></> : phrase}</span>{" "}</>
         )) : statement.split(' ').map(word => <span aria-hidden="true" data-word>{word}{' '}</span>)}
       </h2>
       {immersive && <span class="statement-dot" aria-hidden="true"></span>}

@@ -1,4 +1,6 @@
+import { gsap } from 'gsap';
 import { mountParticleLogo } from './particle-logo';
+import { splitTitle } from './split-titles';
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
@@ -44,59 +46,40 @@ mountParticleLogo(document.querySelector('.hero-logo'), { portal: document.body.
 const titles = document.querySelectorAll(".homepage-v2 .statement-text, .statement-text:not(:has(.statement-phrase)), #projects-title, #skills-title, #trusted-title, .footer-main h2:not(.footer-title)");
 if (finePointer.matches && !reduced.matches) {
   for (const title of titles) {
-    title.setAttribute("aria-label", title.getAttribute("aria-label") || title.innerText.replace(/\s+/g," ").trim());
-    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) {
-      if (!walker.currentNode.parentElement.closest(".statement-punctuation, .expertises-point")) nodes.push(walker.currentNode);
-    }
-    const letters = [];
-    for (const node of nodes) {
-      const fragment = document.createDocumentFragment();
-      for (const token of node.textContent.split(/(\s+)/).filter(Boolean)) {
-        if (!token.trim()) {
-          fragment.append(token);
-          continue;
-        }
-        const word = document.createElement("span");
-        word.className = "title-word";
-        word.setAttribute("aria-hidden", "true");
-        for (const char of token) {
-          const slot = document.createElement("span");
-          const letter = document.createElement("span");
-          letter.className = "title-letter";
-          letter.textContent = char;
-          slot.append(letter);
-          word.append(slot);
-          letters.push({slot, letter, token: node.parentElement.closest(".statement-token")});
-        }
-        fragment.append(word);
-      }
-      node.replaceWith(fragment);
-    }
+    // Lettres repoussées par le curseur : x et y suivis par GSAP, qui les
+    // compose avec les autres animations des mêmes lettres (entrée en yPercent,
+    // lecture en opacité).
+    const letters = splitTitle(title).chars.map(letter => ({
+      letter,
+      x: gsap.quickTo(letter, "x", { duration: .3, ease: "power3.out" }),
+      y: gsap.quickTo(letter, "y", { duration: .3, ease: "power3.out" }),
+    }));
     const reset = () => {
-      for (const {letter} of letters) {
-        letter.style.removeProperty("--letter-x");
-        letter.style.removeProperty("--letter-y");
+      for (const { x, y } of letters) {
+        x(0);
+        y(0);
       }
     };
     title.addEventListener("pointermove", event => {
       if (event.pointerType === "touch" || reduced.matches || !finePointer.matches) return;
-      const offsets = letters.map(({slot, token}) => {
-        if (token && !token.classList.contains("is-read") && document.body.classList.contains("is-immersive")) return [0, 0];
-        const rect = slot.getBoundingClientRect();
-        const dx = event.clientX - rect.left - rect.width / 2;
-        const dy = event.clientY - rect.top - rect.height / 2;
-        const distance = Math.hypot(dx,dy);
-        const pull = 15 * Math.max(0,1 - distance / 120) ** 2 / Math.max(distance,14);
-        return [dx * pull,dy * pull];
+      const reading = document.body.classList.contains("is-immersive");
+      // Toutes les mesures d'abord, les écritures ensuite (au tick suivant).
+      const offsets = letters.map(({ letter }) => {
+        // Lettre du manifeste pas encore lue : elle ne bouge pas.
+        if (reading && gsap.getProperty(letter, "opacity") < .5) return [0, 0];
+        // Position au repos : on retire le décalage en cours.
+        const rect = letter.getBoundingClientRect();
+        const dx = event.clientX - rect.left - rect.width / 2 + gsap.getProperty(letter, "x");
+        const dy = event.clientY - rect.top - rect.height / 2 + gsap.getProperty(letter, "y");
+        const distance = Math.hypot(dx, dy);
+        const pull = 15 * Math.max(0, 1 - distance / 120) ** 2 / Math.max(distance, 14);
+        return [dx * pull, dy * pull];
       });
-      letters.forEach(({letter}, index) => {
-        const [x,y] = offsets[index];
-        letter.style.setProperty("--letter-x", x + "px");
-        letter.style.setProperty("--letter-y", y + "px");
+      letters.forEach(({ x, y }, index) => {
+        x(offsets[index][0]);
+        y(offsets[index][1]);
       });
-    }, {passive:true});
+    }, { passive: true });
     title.addEventListener("pointerleave", reset);
     reduced.addEventListener("change", reset);
     finePointer.addEventListener("change", reset);

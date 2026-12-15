@@ -307,8 +307,6 @@
   height: 100%;
   border-radius: 20px;
 }
-.homepage-v2 .v2-headline-word { display: inline-block; overflow: clip; overflow-clip-margin: .06em; vertical-align: top; }
-.homepage-v2 .v2-headline-word > span { display: inline-block; }
 
 .homepage-v2 .band-list .band-logo-tonal {
   filter: grayscale(1) contrast(2.4);

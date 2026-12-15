@@ -287,7 +287,7 @@
 .logo-billes-page .menu-case-caption span { padding-left:.3em }
 .logo-billes-page .menu-case-diager img { filter:grayscale(1) }
 .logo-billes-page .title-word { display:inline-block;white-space:nowrap }
-.logo-billes-page .title-letter { display:inline-block;transform:translate(var(--letter-x,0),var(--letter-y,0));transition:transform 300ms cubic-bezier(.18,.72,.26,1);pointer-events:none }
+.logo-billes-page .title-letter { display:inline-block;pointer-events:none }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .logo-billes-page .projects .figma-case { transition:transform 300ms cubic-bezier(.18,.72,.26,1) }
   .logo-billes-page .projects .figma-case:hover { transform:translateY(-5px) }

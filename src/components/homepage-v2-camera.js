@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { jumpToHomepagePosition } from './homepage-v2-scroll';
+import { splitTitle } from './split-titles';
 
 const clamp = gsap.utils.clamp(0, 1);
 const blend = gsap.utils.interpolate;
@@ -22,40 +23,14 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   const caption = [...card.children].filter(element => element !== image);
   const copy = expertise.querySelector('.skills-copy');
   const headline = expertise.querySelector('#skills-title');
-  const headlineParts = [...headline.childNodes];
-  const headlineLabel = headline.getAttribute('aria-label');
-  const letters = [...headline.querySelectorAll('.title-word .title-letter')];
-  headline.setAttribute('aria-label', 'Ce que nous faisons.');
-  for (const part of headlineParts) {
-    if (part.nodeType !== Node.TEXT_NODE) continue;
-    const fragment = document.createDocumentFragment();
-    for (const word of part.textContent.split(/(\s+)/)) {
-      if (!word) continue;
-      if (!word.trim()) {
-        fragment.append(word);
-        continue;
-      }
-      const wrapper = document.createElement('span');
-      wrapper.className = 'v2-headline-word';
-      wrapper.setAttribute('aria-hidden', 'true');
-      for (const char of word) {
-        const letter = document.createElement('span');
-        letter.textContent = char;
-        wrapper.append(letter);
-        letters.push(letter);
-      }
-      fragment.append(wrapper);
-    }
-    part.replaceWith(fragment);
-  }
-  letters.forEach(letter => letter.classList.add('v2-entry-letter'));
+  const letters = splitTitle(headline).chars;
   const rows = [...expertise.querySelectorAll('.skills-list details')];
-  const tokens = [...statement.querySelectorAll('.statement-token')];
+  const tokens = splitTitle(statement.querySelector('.statement-text')).words;
   const statementExtras = [...statement.children].filter(element =>
     element !== readingDot && !element.matches('.statement-text'),
   );
   const statementPunctuation = statement.querySelector('.statement-punctuation');
-  const punctuationToken = statementPunctuation.closest('.statement-token');
+  const punctuationToken = statementPunctuation.closest('.title-word');
   const support = [...copy.querySelectorAll(':scope > :not(h2)')];
   const displaced = [...support, ...rows].map(element => ({ element, shift: 0 }));
   const track = document.createElement('div');
@@ -83,6 +58,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   let lastProjectProgress;
   let lastStackDistance;
   let dotTravel;
+  let expertiseTimeline;
   let scrollTrigger;
   const abort = new AbortController();
   const setDotScaleX = gsap.quickSetter(readingDot, 'scaleX');
@@ -165,32 +141,45 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
         - (parseFloat(item.element.style.getPropertyValue('--v2-row-rise')) || 0);
       item.bottom = item.top + box.height;
     }
+    buildExpertise();
+  }
+
+  // Sortie du manifeste ligne par ligne, puis entrée lettre à lettre de « Ce que
+  // nous faisons », dans l'unité de progression de la scène (0 → 1). Les
+  // lignes dépendent de la mise en page : la timeline se reconstruit à chaque
+  // mesure. La sortie anime les mots, l'apparition (immersive.js) leurs
+  // caractères : les deux opacités se multiplient sans se contrarier.
+  function buildExpertise() {
+    expertiseTimeline?.kill();
+    expertiseTimeline = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
+    const lastLineOffset = Math.min(.15, (lines.length - 1) * .033);
+    lines.forEach((line, index) => {
+      const offset = lines.length > 1 ? lastLineOffset * index / (lines.length - 1) : 0;
+      // Débord négatif en haut et sur les côtés : accents et jambages ne sont
+      // pas rognés tant que la ligne n'est pas en train de sortir.
+      expertiseTimeline.fromTo(line,
+        { clipPath: 'inset(-30% -10% 0% -10%)', yPercent: 0, opacity: 1 },
+        { clipPath: 'inset(-30% -10% 100% -10%)', yPercent: -28, opacity: 0, duration: .26 },
+        .02 + offset);
+    });
+    expertiseTimeline.fromTo(statementExtras, { opacity: 1 }, { opacity: 0, duration: .29 }, .02);
+    letters.forEach((letter, index) => {
+      expertiseTimeline.fromTo(letter, { yPercent: 112 }, { yPercent: 0, duration: .16, ease: 'power2.out' }, .44 + index * .008);
+    });
+    expertiseTimeline.time(lastExpertiseProgress ?? 0);
   }
 
   function paintExpertise(distance) {
     const progress = segment(distance, lengths.expertiseStart, lengths.expertiseEnd);
     if (progress === lastExpertiseProgress) return;
     lastExpertiseProgress = progress;
-    const lastLineOffset = Math.min(.15, (lines.length - 1) * .033);
-    lines.forEach((line, index) => {
-      const offset = lines.length > 1 ? lastLineOffset * index / (lines.length - 1) : 0;
-      const exit = ease(segment(progress, .02 + offset, .28 + offset));
-      for (const token of line) {
-        token.style.clipPath = exit > 0 ? 'inset(0 0 ' + (exit * 100) + '%)' : '';
-        token.style.transform = exit > 0 ? 'translateY(' + (-exit * 28) + '%)' : '';
-        token.style.opacity = exit > 0 ? 1 - exit : '';
-      }
-    });
+    expertiseTimeline.time(progress);
+    // Au repos, aucun clip-path : rien à rogner ni à repeindre.
+    if (!progress) gsap.set(tokens, { clearProps: 'clipPath' });
     const extraExit = ease(segment(progress, .02, .31));
-    statementExtras.forEach(element => { element.style.opacity = progress > 0 ? 1 - extraExit : ''; });
     statement.style.visibility = progress >= 1 ? 'hidden' : '';
     statement.inert = extraExit > .65;
 
-    letters.forEach((letter, index) => {
-      const start = .44 + index * .008;
-      const arrival = 1 - (1 - segment(progress, start, start + .16)) ** 3;
-      letter.style.translate = '0 ' + ((1 - arrival) * 112) + '%';
-    });
     copy.style.setProperty('--v2-skills-support', ease(segment(progress, .76, .97)));
     rows.forEach((row, index) => {
       const start = .76 + index * .020;
@@ -350,13 +339,10 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     projectShowcase.hidden = false;
     projectShowcase.append(grid);
     projectShowcase.prepend(title, cardTrack);
-    headline.replaceChildren(...headlineParts);
-    if (headlineLabel === null) headline.removeAttribute("aria-label");
-    else headline.setAttribute("aria-label", headlineLabel);
-    letters.forEach(letter => {
-      letter.classList.remove("v2-entry-letter");
-      letter.style.removeProperty("translate");
-    });
+    expertiseTimeline?.kill();
+    // yPercent seul : x et y appartiennent au curseur (logo-billes.js).
+    gsap.set(letters, { yPercent: 0 });
+    gsap.set(tokens, { clearProps: 'clipPath,opacity,transform' });
     for (const item of [card, ...stack]) {
       item.inert = false;
       item.style.removeProperty("visibility");
@@ -370,6 +356,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     punctuation.classList.remove('is-morphing');
     expertiseDot.remove();
     readingDot.style.removeProperty('translate');
+    gsap.set(statementExtras, { clearProps: 'opacity' });
     for (const element of [...statementExtras, statement, expertise, title, card, ...caption, readingDot]) {
       element.style.removeProperty('opacity');
       element.style.removeProperty('visibility');
@@ -381,7 +368,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     image.style.removeProperty('opacity');
     headline.style.removeProperty('--v2-title-entry');
     headline.style.removeProperty('--v2-title-exit');
-    for (const element of [headline, ...tokens]) {
+    for (const element of [headline]) {
       element.style.removeProperty('transform');
       element.style.removeProperty('clip-path');
       element.style.removeProperty('opacity');

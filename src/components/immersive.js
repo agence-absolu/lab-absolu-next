@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { logoWidth, portalParticle } from './portal-particle';
 import { mountFixedCamera } from './homepage-v2-camera';
+import { splitTitle } from './split-titles';
 
 gsap.registerPlugin(ScrollTrigger);
 const page = document.querySelector('.immersive-page');
@@ -21,7 +22,9 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   const dot = hero.querySelector('.portal-dot');
   const readingScene = page.querySelector('.statement-sequence');
   const statement = readingScene.querySelector('.statement');
-  const tokens = [...statement.querySelectorAll('.statement-token')];
+  const statementSplit = splitTitle(statement.querySelector('.statement-text'));
+  const tokens = statementSplit.words;
+  const tokenChars = tokens.map(word => statementSplit.chars.filter(char => word.contains(char)));
   const readingDot = statement.querySelector('.statement-dot');
   const handoff = page.querySelector('.project-handoff');
   const panel = page.querySelector('.skills-panel');
@@ -123,7 +126,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   let readingPositions = [];
   let readingPath = [];
   let readingLength = 0;
-  let activeWord = -1;
+  let revealTimeline;
   function locateWords() {
     const frame = statement.getBoundingClientRect();
     readingPositions = tokens.map(token => {
@@ -138,7 +141,11 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       const bounds = token.getBoundingClientRect();
       return { x: bounds.right - frame.left + 5, y: bounds.top - frame.top + bounds.height * .72 };
     });
-    if (!camera) return;
+    if (camera) locateReadingPath();
+    buildReveal();
+  }
+
+  function locateReadingPath() {
     readingLength = 0;
     readingPath = readingPositions.slice(1).map((there, index) => {
       const here = readingPositions[index];
@@ -160,6 +167,31 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     let fraction = position - index;
     let wraps = false;
     if (camera && !complete && readingPath.length) {
+  // Apparition caractère par caractère, dans l'unité de reading.progress :
+  // chaque mot se dévoile pendant que le point le parcourt, de l'arrivée sur le
+  // mot précédent à l'arrivée sur le sien. Le premier est déjà lu au départ.
+  function buildReveal() {
+    revealTimeline?.kill();
+    revealTimeline = gsap.timeline({ paused: true });
+    const last = tokens.length - 1;
+    const arrival = index => {
+      if (index >= last) return 1;
+      if (!camera || !readingPath.length) return index / last;
+      const part = readingPath[index - 1];
+      return part ? (part.from + part.length) / readingLength : 0;
+    };
+    tokenChars.forEach((chars, index) => {
+      if (!index) return;
+      const start = arrival(index - 1);
+      const span = arrival(index) - start;
+      const each = span * .5;
+      revealTimeline.fromTo(chars, { opacity: 0 }, {
+        opacity: 1, ease: 'none', duration: each,
+        stagger: { amount: span - each },
+      }, start);
+    });
+  }
+
       const distance = reading.progress * readingLength;
       index = readingPath.findIndex(part => distance < part.from + part.length);
       if (index === -1) index = readingPath.length - 1;
@@ -179,10 +211,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       : fraction;
     setReadingX(gsap.utils.interpolate(here.x, there.x, horizontal));
     setReadingY(gsap.utils.interpolate(here.y, there.y, vertical));
-    if (activeWord !== index) {
-      tokens.forEach((token, wordIndex) => token.classList.toggle('is-read', wordIndex <= index));
-      activeWord = index;
-    }
+    revealTimeline.time(reading.progress);
   }
   locateWords();
   gsap.to(reading, {
@@ -263,7 +292,8 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     for (const item of displaced) gsap.set(item.element, { clearProps: 'transform' });
     logo.dispatchEvent(new CustomEvent('portal-wave', { detail: 0 }));
     dot.style.removeProperty('opacity');
-    tokens.forEach(token => token.classList.remove('is-read'));
+    revealTimeline?.kill();
+    gsap.set(statementSplit.chars, { clearProps: 'opacity' });
     readingScene.classList.remove('is-reading-ready', 'reading-complete');
     gsap.set(readingDot, { clearProps: 'transform,visibility' });
     gsap.set(handoff, { clearProps: 'transform,visibility,borderRadius,--handoff-shade' });
