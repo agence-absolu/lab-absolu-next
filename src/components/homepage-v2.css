@@ -274,7 +274,7 @@
 }
 .homepage-v2 .v2-footer-track {
   position: relative;
-  --footer-portal-travel: clamp(500px, 85svh, 850px);
+  --footer-portal-travel: clamp(640px, 108svh, 1080px);
   --footer-logo-travel: clamp(220px, 40svh, 380px);
 }
 .homepage-v2 .v2-footer-track::after {

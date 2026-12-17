@@ -23,6 +23,8 @@ export function mountFooterPortal(page) {
 
   const clamp = gsap.utils.clamp(0, 1);
   const ease = gsap.parseEase('power2.inOut');
+  // Ouverture du cercle : plus régulière, sans emballement au milieu du trajet.
+  const easeOpening = gsap.parseEase('sine.inOut');
   const events = new AbortController();
   let portalTravel;
   let geometry;
@@ -40,7 +42,7 @@ export function mountFooterPortal(page) {
     },
     onRefresh(trigger) {
       const height = frame.clientHeight;
-      portalTravel = gsap.utils.clamp(500, 850, height * .85);
+      portalTravel = gsap.utils.clamp(640, 1080, height * 1.08);
       measurePortal();
       paint(trigger);
     },
@@ -69,14 +71,14 @@ export function mountFooterPortal(page) {
   function paint({ progress, start, end }) {
     if (!portalTravel) return;
     const distance = progress * (end - start);
-    const advance = clamp((distance / portalTravel - .20) / .80);
+    const advance = clamp((distance / portalTravel - .16) / .84);
     const entrance = clamp((advance - .64) / .34);
     setLogoEntrance(entrance);
     const opened = advance >= 1;
     if (advance === lastAdvance) return;
     lastAdvance = advance;
     const { x, y, dot, maxRadius, railDistance } = geometry;
-    const radius = gsap.utils.interpolate(dot, maxRadius + 5, ease(advance));
+    const radius = gsap.utils.interpolate(dot, maxRadius + 5, easeOpening(advance));
     footer.style.clipPath = advance > 0 && !opened ? 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' : '';
     footer.style.visibility = advance > 0 ? 'visible' : 'hidden';
     footer.style.setProperty('--footer-content-opacity', ease(clamp((advance - .39) / .54)));
