@@ -25,6 +25,27 @@
 .homepage-v2[data-rail-theme="light-ink"] .rail img { filter: brightness(0) invert(1); }
 .homepage-v2.immersive-page .rail .rail-icon,
 .homepage-v2.immersive-page .rail .rail-label { opacity: 1; transform: none; }
+.homepage-v2.immersive-page .rail .rail-label { transition: opacity .35s ease, transform .35s ease; }
+/* Manifeste atteint (immersive.js) : icônes seules, recentrées. L'intitulé
+   revient au survol et au clavier. */
+.homepage-v2.immersive-page.logo-billes-page[data-rail-compact] .rail :is(a, button) {
+  &:not(:focus-visible) {
+    .rail-icon { transform: translateY(12.5px); }
+    .rail-label {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+  }
+  @media (hover: hover) {
+    &:hover {
+      .rail-icon { transform: none; }
+      .rail-label {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+}
 .homepage-v2 .rail .legal {
   position: absolute;
   bottom: 20px;
@@ -62,8 +83,18 @@
 .homepage-v2 #projets .section-head:focus-within { opacity: 1 !important; }
 .homepage-v2 .band-list img[src$="/guerandais.png"] { filter: grayscale(1) invert(1) contrast(2); }
 
-.homepage-v2.is-immersive .statement-sequence:not(.reading-complete) .statement-caption:not(:focus-within) a {
-  visibility: hidden;
+/* Manifeste lu : « Découvrir l'agence » arrive en fondu, en remontant un peu.
+   Le fondu est porté par le bouton, l'opacité du bloc sert à la sortie de
+   scène (homepage-v2-camera.js). */
+.homepage-v2.logo-billes-page.immersive-page.is-immersive .statement-sequence {
+  .statement-caption { opacity: 1; }
+  .statement-caption .v2-cta { transition: opacity .5s ease, translate .6s cubic-bezier(.22, .72, .24, 1), visibility 0s; }
+  &:not(.reading-complete) .statement-caption:not(:focus-within) .v2-cta {
+    opacity: 0;
+    transition-delay: 0s, 0s, .5s;
+    translate: 0 18px;
+    visibility: hidden;
+  }
 }
 .homepage-v2.immersive-page.logo-billes-page .skills .expertises-point { color: var(--blue); }
 .homepage-v2.immersive-page.logo-billes-page .skills .expertises-point.is-morphing { color: transparent; }

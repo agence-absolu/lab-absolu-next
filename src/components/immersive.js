@@ -232,6 +232,8 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
 
   function revealWords() {
     const complete = reading.progress >= 1;
+    // Les intitulés du menu s'effacent avec l'arrivée du manifeste.
+    if (homepageV2) page.toggleAttribute('data-rail-compact', reading.progress > .01);
     readingScene.classList.toggle('reading-complete', camera ? complete : reading.progress > .9);
     const position = reading.progress * (readingPositions.length - 1);
     let index = Math.floor(position);
@@ -338,6 +340,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     heroWave?.destroy();
     heroLinks.forEach(link => { link.inert = false; });
     hero.removeAttribute('data-portal-covered');
+    page.removeAttribute('data-rail-compact');
     for (const item of displaced) gsap.set(item.element, { clearProps: 'transform' });
     logo.dispatchEvent(new CustomEvent('portal-wave', { detail: 0 }));
     dot.style.removeProperty('opacity');
