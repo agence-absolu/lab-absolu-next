@@ -60,10 +60,25 @@
 .homepage-v2 .band-list,
 .homepage-v2 .band-list li { display: flex; align-items: center; }
 .homepage-v2 .band-track { width: max-content; }
-.homepage-v2 .band-list { flex: none; gap: clamp(32px, 4vw, 72px); margin: 0; padding: 14px clamp(32px, 4vw, 72px) 14px 0; list-style: none; }
+/* Logos à la taille de la maquette, réduits ensemble sur petit écran. */
+.homepage-v2 .band-list {
+  --logo-gap: clamp(48px, 6.875vw, 99px);
+  --logo-scale: 1;
+  flex: none;
+  gap: var(--logo-gap);
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--logo-gap) 0 0;
+  @media (max-width: 1100px) { --logo-scale: .82; }
+  @media (max-width: 760px) { --logo-scale: .66; }
+}
 .homepage-v2 .band-list[aria-hidden] { display: none; }
-.homepage-v2 .band-list li { flex: none; gap: 18px; }
-.homepage-v2 .band-list img { object-fit: contain; width: clamp(74px, 8vw, 120px); height: 46px; filter: brightness(0); }
+.homepage-v2 .band-list li { flex: none; }
+.homepage-v2 .band-list img {
+  height: auto;
+  max-width: none;
+  width: calc(var(--logo-width) * var(--logo-scale));
+}
 .homepage-v2 .band-viewport.is-looping { overflow: clip; }
 .homepage-v2 .is-looping .band-list[aria-hidden] { display: flex; }
 .homepage-v2 .is-looping .band-track { animation: absolu-client-loop 42s linear infinite; }
@@ -81,7 +96,6 @@
 .homepage-v2 .band-viewport.is-looping:focus-visible { outline-offset: 4px; }
 .homepage-v2[data-rail-theme="paper"] .rail .monogram img { filter: brightness(0); }
 .homepage-v2 #projets .section-head:focus-within { opacity: 1 !important; }
-.homepage-v2 .band-list img[src$="/guerandais.png"] { filter: grayscale(1) invert(1) contrast(2); }
 
 /* Manifeste lu : « Découvrir l'agence » arrive en fondu, en remontant un peu.
    Le fondu est porté par le bouton, l'opacité du bloc sert à la sortie de
@@ -131,7 +145,7 @@
   .homepage-v2.logo-billes-page .hero-services a span { margin-right: .25em; }
   .homepage-v2.logo-billes-page .skills h2 { font-size: clamp(34px, 11vw, 42px); }
 }
-.homepage-v2.immersive-page #references { padding-block: clamp(8px, 2vw, 32px) clamp(36px, 6vw, 84px); }
+.homepage-v2.immersive-page #references { padding-block: clamp(8px, 1.78vw, 32px) clamp(36px, 5.33vw, 84px); }
 /* Le hero reste fixe un écran de plus : le cercle suit le scroll avec une seconde
    de retard, et un hero plus haut que l'écran se décrochait avant la fin de
    l'ouverture. La suite remonte d'autant, sa position ne change donc pas. */
@@ -355,19 +369,6 @@
   height: 100%;
   border-radius: 20px;
 }
-
-.homepage-v2 .band-list .band-logo-tonal {
-  filter: grayscale(1) contrast(2.4);
-  mix-blend-mode: multiply;
-}
-.homepage-v2 .band-list blockquote {
-  max-width: 24ch;
-  margin: 0;
-  color: #171717;
-  font-size: 13px;
-  line-height: 1.3;
-}
-.homepage-v2 .band-list cite { display: block; margin-top: 4px; font-size: 10px; font-style: normal; }
 
 .homepage-v2 .v2-camera-frame #skills-title .title-word { overflow: clip; overflow-clip-margin: .12em; }
 

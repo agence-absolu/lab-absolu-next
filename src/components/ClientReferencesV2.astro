@@ -1,27 +1,27 @@
 ---
 import { asset } from '../asset';
-import { clients, martiniqueQuote, martiniqueAttribution } from './client-reference-data';
-const examples: Record<string, string> = {
-  malo: 'Nous voulions retrouver la simplicité et la gourmandise de nos produits dès la première visite.',
-  brets: 'Le défi était de faire sentir l’énergie de la marque, des recettes classiques aux saveurs les plus surprenantes.',
-  corsica: 'Le site devait donner envie de prendre le large et aider chacun à préparer sa traversée.',
-  provence: 'Nous cherchions une façon de raconter la Provence à travers ses lieux, ses rencontres et ses saisons.',
-  guerandais: 'Nous voulions rendre plus concret le travail dans les marais salants et l’origine de notre sel.',
-  'mr-bricolage': 'L’idée était de donner des repères simples, du premier projet aux travaux plus ambitieux.',
-  aprium: 'Les visiteurs devaient pouvoir trouver leur pharmacie et ses services en quelques gestes.',
-  thiriet: 'Nous voulions que les idées de repas soient aussi faciles à trouver que les produits.',
-  'paysan-breton': 'Le site devait faire une vraie place aux recettes et aux personnes qui font vivre la marque.',
-};
+
+// Logos et dimensions de la maquette (Figma 895:88614).
+const clients = [
+  { id: 'martinique', name: 'La Martinique', width: 132, height: 73 },
+  { id: 'les-arcs', name: 'Les Arcs Paradiski', width: 122, height: 86 },
+  { id: 'mr-bricolage', name: 'Mr. Bricolage', width: 246, height: 47 },
+  { id: 'monde-de-noe', name: 'Le Monde de Noé', width: 124, height: 99 },
+  { id: 'guerandais', name: 'Le Guérandais', width: 135, height: 110 },
+  { id: 'vins-de-loire', name: 'Vins de Loire', width: 165, height: 56 },
+  { id: 'aluclos', name: 'Aluclos', width: 238, height: 37 },
+  { id: 'parrot-world', name: 'Parrot World', width: 202, height: 72 },
+  { id: 'sao-tome', name: 'São Tomé e Príncipe', width: 165, height: 65 },
+  { id: 'noirmoutier', name: 'Île de Noirmoutier', width: 185, height: 75 },
+];
 ---
 <div class="reference-band">
   <div class="band-viewport" tabindex="0" role="region" aria-label="Logos des clients Absolu">
     <div class="band-track">
       {[false, true].map(duplicate => (
         <ul class="band-list" aria-hidden={duplicate ? "true" : undefined}>
-          {clients.map(({ id, name }) => (
-            <li><img src={asset("/media/clients-lmwr/") + id + ".png"} alt={name} width="120" height="56" loading="lazy" class:list={{ 'band-logo-tonal': ['guerandais', 'thiriet', 'paysan-breton'].includes(id) }} />
-              <blockquote>{id === 'martinique' ? martiniqueQuote : examples[id]}<cite>{id === 'martinique' ? martiniqueAttribution : 'Exemple de maquette'}</cite></blockquote>
-            </li>
+          {clients.map(({ id, name, width, height }) => (
+            <li><img src={asset(`/media/homepage-v2/clients/${id}.svg`)} alt={duplicate ? "" : name} width={width} height={height} style={`--logo-width: ${width}px`} decoding="async" /></li>
           ))}
         </ul>
       ))}
