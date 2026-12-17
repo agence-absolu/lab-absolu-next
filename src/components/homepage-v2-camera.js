@@ -13,6 +13,9 @@ const segment = (progress, start, end) => clamp((progress - start) / (end - star
 const CARD_GROWN = .7;
 // « Tous nos projets » sort à son tour, et la carte suivante arrive avec lui.
 const LINK_OUT = .81;
+// Arrivée sur #projets (adresse ou lien) : titre en place, carte suivante encore
+// sous la première.
+const PROJECTS_STOP = .9;
 
 export function mountFixedCamera({ readingScene, statement, readingDot, expertise, projectShowcase, card }) {
   const panel = expertise.querySelector('.skills-panel');
@@ -287,7 +290,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     expertise.style.visibility = revealExpertise < .34 || revealProjects >= CARD_GROWN ? 'hidden' : 'visible';
     expertise.toggleAttribute('inert', revealExpertise < .86 || revealProjects > .15);
     project.style.visibility = revealProjects > 0 ? 'visible' : 'hidden';
-    project.toggleAttribute('inert', revealProjects < .93);
+    project.toggleAttribute('inert', revealProjects < PROJECTS_STOP - .02);
     paintProject(revealProjects);
   }
 
@@ -327,7 +330,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     function goToScene(hash) {
       const target = document.getElementById(hash.slice(1));
       if (!target || (!expertise.contains(target) && target !== project)) return false;
-      const to = target === project ? lengths.morphEnd : (lengths.expertiseEnd + lengths.projectStart) / 2;
+      const to = target === project ? blend(lengths.projectStart, lengths.morphEnd, PROJECTS_STOP) : (lengths.expertiseEnd + lengths.projectStart) / 2;
       if (target instanceof HTMLDetailsElement) target.open = true;
       jumpToHomepagePosition(scrollTrigger.start + to);
       return true;
