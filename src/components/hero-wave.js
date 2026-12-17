@@ -21,6 +21,12 @@ const keep = node => {
   return !(node instanceof Element && node.matches(EXCLUDED));
 };
 
+// html-to-image réduit toute « font-size » (arrondi à l'entier inférieur, moins
+// 0,1 px) : le texte capturé, plus étroit, se décalait au moment du
+// remplacement. Le nom en majuscules, équivalent en CSS, échappe à ce test.
+const styleProperties = () => [...getComputedStyle(document.documentElement)]
+  .map(name => name === 'font-size' ? 'FONT-SIZE' : name);
+
 const VERTEX = `
 precision highp float;
 attribute vec2 a_position;
@@ -160,6 +166,7 @@ export function mountHeroWave({ hero, elements, origin }) {
         pixelRatio, fontEmbedCSS, width, height,
         style: { background: 'none', position: 'relative', inset: 'auto', margin: '0', transform: 'none' },
         filter: keep,
+        includeStyleProperties: styleProperties(),
       });
       // Un élément masqué ou rétabli entre-temps : capture incertaine, on garde
       // l'ancienne et on recommencera au repos.
