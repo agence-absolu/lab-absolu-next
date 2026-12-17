@@ -7,11 +7,13 @@ import { tallestAccordion } from './tallest-accordion';
 const clamp = gsap.utils.clamp(0, 1);
 const blend = gsap.utils.interpolate;
 const ease = gsap.parseEase('power2.inOut');
-const rise = gsap.parseEase('power2.out');
 const segment = (progress, start, end) => clamp((progress - start) / (end - start));
 // Part du trajet « expertises → projets » où la carte a fini de grandir. Elle
 // recouvre alors le bloc noir ; le titre des projets peut sortir de derrière.
 const CARD_GROWN = .7;
+// « Nos projets » sort juste après, pour avoir le temps de rentrer au retour
+// avant que la carte ne rétrécisse.
+const TITLE_OUT = .72;
 // « Tous nos projets » sort à son tour, et la carte suivante arrive avec lui.
 const LINK_OUT = .81;
 // Arrivée sur #projets (adresse ou lien) : titre en place, carte suivante encore
@@ -68,6 +70,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   let dotTarget;
   let dotProgress = 0;
   let covered;
+  const headings = { title: { reveal: 0 }, link: { reveal: 0 } };
   let expertiseTimeline;
   let scrollTrigger;
   const abort = new AbortController();
@@ -233,6 +236,34 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     readingDot.style.translate = x + 'px ' + y + 'px';
   }
 
+  // « Nos projets » et « Tous nos projets » sortent de derrière la carte en durée
+  // fixe : le défilement les déclenche, il ne les pilote pas. Le lien garde un
+  // léger retard sur le titre, même si un défilement rapide les déclenche ensemble.
+  function revealHeading(name, shown) {
+    const heading = headings[name];
+    if (heading.shown === shown) return;
+    heading.shown = shown;
+    const lag = name === 'link' && shown ? Math.max(0, .12 - headings.title.tween.time()) : 0;
+    heading.tween?.kill();
+    heading.tween = gsap.to(heading, {
+      reveal: shown ? 1 : 0,
+      delay: lag,
+      duration: shown ? 1 : .3,
+      ease: shown ? 'expo.out' : 'power2.out',
+      onUpdate: paintHeadings,
+    });
+  }
+
+  function paintHeadings() {
+    const { head } = projectGeometry;
+    const { title: heading, link } = headings;
+    projectsTitle.style.translate = '0 ' + (1 - heading.reveal) * head + 'px';
+    projectsTitle.style.opacity = heading.reveal;
+    projectsLink.style.translate = '0 ' + (1 - link.reveal) * head + 'px';
+    projectsTitle.style.visibility = heading.reveal ? '' : 'hidden';
+    projectsLink.style.visibility = link.reveal ? '' : 'hidden';
+  }
+
   function paintProject(progress) {
     if (progress === lastProjectProgress) return;
     lastProjectProgress = progress;
@@ -262,12 +293,9 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
 
     caption.forEach(element => { element.style.opacity = ease(segment(progress, CARD_GROWN - .04, .9)); });
     // Une fois la carte en place, le titre sort de derrière elle, puis le lien.
-    title.style.visibility = progress > CARD_GROWN ? '' : 'hidden';
-    const titleRise = rise(segment(progress, CARD_GROWN, .88));
-    const linkRise = rise(segment(progress, LINK_OUT, 1));
-    projectsTitle.style.translate = '0 ' + (1 - titleRise) * head + 'px';
-    projectsTitle.style.opacity = titleRise;
-    projectsLink.style.translate = '0 ' + (1 - linkRise) * head + 'px';
+    revealHeading('title', progress > TITLE_OUT);
+    revealHeading('link', progress > LINK_OUT);
+    paintHeadings();
   }
 
   function render(trigger) {
@@ -348,6 +376,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     projectShowcase.append(grid);
     projectShowcase.prepend(title, cardTrack);
     expertiseTimeline?.kill();
+    headings.title.tween?.kill();
+    headings.link.tween?.kill();
     // yPercent seul : x et y appartiennent au curseur (logo-billes.js).
     gsap.set(letters, { yPercent: 0 });
     gsap.set(tokens, { clearProps: 'clipPath,opacity,transform' });
@@ -379,6 +409,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     for (const element of [projectsTitle, projectsLink]) {
       element.style.removeProperty('opacity');
       element.style.removeProperty('translate');
+      element.style.removeProperty('visibility');
     }
     headline.style.removeProperty('--v2-title-entry');
     for (const element of [headline]) {
