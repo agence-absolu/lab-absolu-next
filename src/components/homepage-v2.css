@@ -55,7 +55,19 @@
 .homepage-v2 .rail [aria-expanded="false"] .folder-open-icon,
 .homepage-v2 .rail [aria-expanded="true"] .folder-closed-icon { display: none; }
 .homepage-v2.logo-billes-page .hero-copy p { max-width: 44ch; line-height: 1.28; }
-.homepage-v2 .band-viewport { overflow-x: auto; overscroll-behavior-inline: contain; }
+/* Les logos filent jusqu'au bord de la barre de menu (84 px, 51 px sur mobile).
+   Le premier part quand même de la marge de la page. */
+.homepage-v2 .band-viewport {
+  --band-lead: 36px;
+  margin-inline-start: calc(-1 * var(--band-lead));
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding-inline-start: var(--band-lead);
+  @media (max-width: 760px) {
+    --band-lead: 14px;
+    margin-inline-end: -14px;
+  }
+}
 .homepage-v2 .band-track,
 .homepage-v2 .band-list,
 .homepage-v2 .band-list li { display: flex; align-items: center; }
