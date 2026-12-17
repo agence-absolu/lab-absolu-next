@@ -4,6 +4,7 @@ import ContactFooterV2 from '../components/ContactFooterV2.astro';
 import ClientReferencesV2 from '../components/ClientReferencesV2.astro';
 import '../components/immersive.css';
 import '../components/homepage-v2.css';
+import '../components/grid-debug.css';
 ---
 <NuagePage billes immersive homepageV2>
   <ClientReferencesV2 slot="client-references" />
@@ -22,4 +23,7 @@ import '../components/homepage-v2.css';
 <script>
   import '../components/immersive';
   import '../components/homepage-v2';
+  import GridDebug from '../components/grid-debug';
+
+  new GridDebug();
 </script>

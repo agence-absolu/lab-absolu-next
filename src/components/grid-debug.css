@@ -1,0 +1,23 @@
+.GridDebug {
+  --grid-debug-color: rgb(255 195 222 / 35%);
+  /* Pourcentage de la largeur de la grille, gouttières déduites. */
+  --grid-debug-column: calc((100% - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns));
+
+  background: repeating-linear-gradient(
+    90deg,
+    var(--grid-debug-color) 0,
+    var(--grid-debug-color) var(--grid-debug-column),
+    transparent var(--grid-debug-column),
+    transparent calc(var(--grid-debug-column) + var(--grid-gutter))
+  );
+  inset: 0 var(--grid-margin-right) 0 var(--grid-margin-left);
+  pointer-events: none;
+  position: fixed;
+  transition: opacity 100ms;
+  z-index: 10000;
+
+  /* Pas de grille mobile dans la maquette. */
+  @media (max-width: 760px) {
+    display: none;
+  }
+}

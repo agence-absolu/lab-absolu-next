@@ -1,3 +1,11 @@
+/* Grille de la maquette (Figma 895:88426, 1440 px) : le menu est hors grille,
+   une gouttière le sépare de 11 colonnes de 96 px, fluides au-delà. */
+.homepage-v2 {
+  --grid-columns: 11;
+  --grid-gutter: 24px;
+  --grid-margin-left: calc(var(--rail) + var(--grid-gutter));
+  --grid-margin-right: var(--grid-gutter);
+}
 .logo-billes-page.immersive-page.homepage-v2 {
   --rail-ink: #171717;
   --rail-glass: rgb(0 0 0 / 10%);
@@ -456,4 +464,30 @@
 .homepage-v2 .v2-camera-project .case-target .figma-case { max-height: none; }
 @media (max-width: 760px) {
   .homepage-v2 .projects { --case-title-size: clamp(32px, 10.5vw, 64px); }
+}
+
+/* Blocs calés sur la grille (repères visibles avec Ctrl + G, grid-debug.js). */
+@media (min-width: 761px) {
+  .homepage-v2.logo-billes-page .hero-copy {
+    left: var(--grid-margin-left);
+    right: var(--grid-margin-right);
+  }
+  /* 5 colonnes ; 100 % = toute la grille, dont hero-copy a la largeur. */
+  .homepage-v2.logo-billes-page .hero-copy p {
+    --grid-span: 5;
+    margin-left: 0;
+    max-width: none;
+    width: calc((100% + var(--grid-gutter)) / var(--grid-columns) * var(--grid-span) - var(--grid-gutter));
+  }
+  .homepage-v2.logo-billes-page .hero-services { left: var(--grid-margin-left); }
+  .homepage-v2.logo-billes-page.immersive-page .statement {
+    padding-inline: var(--grid-margin-left) var(--grid-margin-right);
+  }
+  /* Comme sur la maquette, le bandeau file jusqu'au bord droit de l'écran. */
+  .homepage-v2.immersive-page #references {
+    padding-inline: var(--grid-margin-left) 0;
+    width: 100%;
+
+    .reference-band { max-width: none; width: 100%; }
+  }
 }
