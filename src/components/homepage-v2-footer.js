@@ -11,6 +11,7 @@ export function mountFooterPortal(page) {
   const questions = [...panel.querySelectorAll('details')];
   const point = faq.querySelector('.v2-faq-point');
   const rail = page.querySelector('.rail');
+  const monogram = rail.querySelector('.monogram img');
   const track = document.createElement('div');
   const frame = document.createElement('div');
   const home = document.createComment('Footer d’origine');
@@ -77,7 +78,7 @@ export function mountFooterPortal(page) {
     const opened = advance >= 1;
     if (advance === lastAdvance) return;
     lastAdvance = advance;
-    const { x, y, dot, maxRadius, railDistance } = geometry;
+    const { x, y, dot, maxRadius, railDistance, monogramDistance } = geometry;
     const radius = gsap.utils.interpolate(dot, maxRadius + 5, easeOpening(advance));
     footer.style.clipPath = advance > 0 && !opened ? 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' : '';
     footer.style.visibility = advance > 0 ? 'visible' : 'hidden';
@@ -85,6 +86,7 @@ export function mountFooterPortal(page) {
     footer.inert = advance < .84;
     footer.toggleAttribute('data-revealed', advance >= .84);
     footer.toggleAttribute('data-rail-dark', advance > 0 && (opened || radius >= railDistance));
+    footer.toggleAttribute('data-monogram-dark', advance > 0 && (opened || radius >= monogramDistance));
     faq.style.opacity = 1 - ease(clamp((advance - .12) / .63));
     faq.style.visibility = advance < .78 ? '' : 'hidden';
     faq.inert = advance > .2;
@@ -95,18 +97,22 @@ export function mountFooterPortal(page) {
     panel.style.setProperty('--v2-faq-height', tallestAccordion(panel, questions) + 'px');
     const frameBox = frame.getBoundingClientRect();
     const pointBox = point.getBoundingClientRect();
-    const railBox = rail.getBoundingClientRect();
     const x = pointBox.left + pointBox.width / 2 - frameBox.left;
     const y = pointBox.top + pointBox.height / 2 - frameBox.top;
     const maxRadius = Math.hypot(
       Math.max(Math.abs(x), Math.abs(frameBox.width - x)),
       Math.max(Math.abs(y), Math.abs(frameBox.height - y)),
     );
-    const railDistance = Math.hypot(
-      railBox.left + railBox.width / 2 - frameBox.left - x,
-      railBox.top + railBox.height / 2 - y,
+    // Distance du point au centre d'un élément du menu, fixe dans la fenêtre.
+    const distanceTo = box => Math.hypot(
+      box.left + box.width / 2 - frameBox.left - x,
+      box.top + box.height / 2 - y,
     );
-    geometry = { x, y, dot: pointBox.width / 2, maxRadius, railDistance };
+    geometry = {
+      x, y, dot: pointBox.width / 2, maxRadius,
+      railDistance: distanceTo(rail.getBoundingClientRect()),
+      monogramDistance: distanceTo(monogram.getBoundingClientRect()),
+    };
     lastAdvance = undefined;
   }
 
@@ -135,7 +141,7 @@ export function mountFooterPortal(page) {
     home.replaceWith(footer);
     track.remove();
     for (const prop of ['clip-path', 'visibility', '--footer-content-opacity']) footer.style.removeProperty(prop);
-    for (const attr of ['data-revealed', 'data-rail-dark']) footer.removeAttribute(attr);
+    for (const attr of ['data-revealed', 'data-rail-dark', 'data-monogram-dark']) footer.removeAttribute(attr);
     panel.style.removeProperty('--v2-faq-height');
     faq.style.removeProperty('opacity');
     faq.style.removeProperty('visibility');

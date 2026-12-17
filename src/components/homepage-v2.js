@@ -50,6 +50,10 @@ function updateRail() {
   const heroDark = !hero.hasAttribute('data-portal-covered') && coversRailCenter(hero);
   const theme = footerDark || heroDark ? 'light-ink' : 'paper';
   if (page.dataset.railTheme !== theme) page.dataset.railTheme = theme;
+  // Le cercle du footer n'atteint pas le monogramme en même temps que le milieu du menu.
+  const monogramDark = atBottom || heroDark || (footer.closest('.v2-footer-frame')
+    ? footer.hasAttribute('data-monogram-dark') : footerDark);
+  page.dataset.monogram = monogramDark ? 'light' : 'dark';
   page.toggleAttribute('data-in-footer', atBottom || (footer.closest('.v2-footer-frame')
     ? footer.hasAttribute('data-revealed') : coversRailCenter(footer)));
   updateQueued = false;
@@ -63,7 +67,7 @@ window.addEventListener('scroll', queueRail, { passive: true });
 window.addEventListener('resize', queueRail);
 const backdrop = new MutationObserver(queueRail);
 backdrop.observe(hero, { attributes: true, attributeFilter: ['data-portal-covered'] });
-backdrop.observe(footer, { attributes: true, attributeFilter: ['data-rail-dark', 'data-revealed'] });
+backdrop.observe(footer, { attributes: true, attributeFilter: ['data-rail-dark', 'data-monogram-dark', 'data-revealed'] });
 updateRail();
 
 motion.add('(prefers-reduced-motion: no-preference)', () => {

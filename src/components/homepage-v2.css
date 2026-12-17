@@ -106,7 +106,10 @@
 .homepage-v2 .is-looping[data-offscreen] .band-track { animation-play-state: paused; }
 
 .homepage-v2 .band-viewport.is-looping:focus-visible { outline-offset: 4px; }
-.homepage-v2[data-rail-theme="paper"] .rail .monogram img { filter: brightness(0); }
+.homepage-v2 .rail .monogram img {
+  .homepage-v2[data-monogram="dark"] & { filter: brightness(0); }
+  .homepage-v2[data-monogram="light"] & { filter: brightness(0) invert(1); }
+}
 .homepage-v2 #projets .section-head:focus-within { opacity: 1 !important; }
 
 /* Manifeste lu : « Découvrir l'agence » arrive en fondu, en remontant un peu.
