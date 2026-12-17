@@ -5,6 +5,7 @@ import 'lenis/dist/lenis.css';
 import { useHomepageScroll } from './homepage-v2-scroll';
 import { mountFooterPortal } from './homepage-v2-footer';
 import { mountCardDrift } from './card-drift';
+import { mountSlogoEgg } from './homepage-v2-slogo';
 const page = document.querySelector('.homepage-v2');
 const hero = page.querySelector('.hero');
 const footer = page.querySelector('.footer');
@@ -69,6 +70,8 @@ const backdrop = new MutationObserver(queueRail);
 backdrop.observe(hero, { attributes: true, attributeFilter: ['data-portal-covered'] });
 backdrop.observe(footer, { attributes: true, attributeFilter: ['data-rail-dark', 'data-monogram-dark', 'data-revealed'] });
 updateRail();
+
+mountSlogoEgg(hero);
 
 motion.add('(prefers-reduced-motion: no-preference)', () => {
   const visibility = new IntersectionObserver(([entry]) => {
