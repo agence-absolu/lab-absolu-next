@@ -276,6 +276,9 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     projectsTitle.style.translate = '0 ' + (1 - heading.reveal) * head + 'px';
     projectsTitle.style.opacity = heading.reveal;
     projectsLink.style.translate = '0 ' + (1 - link.reveal) * head + 'px';
+    // Pendant le retour, la carte peut rétrécir avant la fin du mouvement : rien ne
+    // doit alors dépasser sous son bord supérieur, par-dessus le bloc noir.
+    title.style.clipPath = heading.shown && link.shown ? '' : 'inset(-50vh -50vw 0)';
     projectsTitle.style.visibility = heading.reveal ? '' : 'hidden';
     projectsLink.style.visibility = link.reveal ? '' : 'hidden';
   }
@@ -415,6 +418,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       element.style.removeProperty('opacity');
       element.style.removeProperty('visibility');
     }
+    title.style.removeProperty('clip-path');
     card.classList.remove('v2-card-growing');
     card.style.removeProperty('transform');
     card.style.removeProperty('clip-path');
