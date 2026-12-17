@@ -4,13 +4,14 @@ import { portalWave } from './portal-wave';
 // Surcouche WebGL du hero de homepage-v2 : pendant l'ouverture du cercle, les
 // éléments autour du logo (le rail est hors du hero) sont remplacés par une
 // capture du hero, affichée dans un canvas où un shader les fait onduler au
-// passage du front. Hors de l'ouverture, ce sont les vrais éléments.
+// passage du front. Chaque élément n'est remplacé qu'au moment où l'onde
+// l'atteint : d'ici là, c'est le vrai, survol et clic compris.
 //
 // La capture couvre tout le hero, fond, logo et canvas exclus : chaque élément
-// y garde exactement sa place, débordements compris (onglet, pictogrammes).
-// Elle se fait au repos (cercle fermé), une fois les polices chargées, et est
-// refaite après un redimensionnement. Sans WebGL ou si la capture échoue, rien
-// ne change : les éléments restent simplement immobiles.
+// y garde exactement sa place. Elle se fait au repos, une fois les polices
+// chargées, et est refaite après un redimensionnement ou un changement de
+// projet à la une. Sans WebGL ou si la capture échoue, rien ne change : les
+// éléments restent simplement immobiles.
 
 // Le logo garde sa boîte (vide) pour que l'intro reste à sa place sous lui.
 const EXCLUDED = '.portal-dot, .hero-wave, canvas';
@@ -21,6 +22,7 @@ const keep = node => {
 };
 
 const VERTEX = `
+precision highp float;
 attribute vec2 a_position;
 uniform vec2 u_size;
 varying vec2 v_position;
@@ -39,7 +41,8 @@ void main() {
 const FRAGMENT = `
 precision highp float;
 uniform sampler2D u_texture;
-uniform vec4 u_rect;
+uniform vec2 u_size;
+uniform vec4 u_box;
 uniform vec2 u_origin;
 uniform float u_radius;
 uniform float u_reach;
@@ -65,11 +68,14 @@ void main() {
     level = levelAt(source);
     source.y = v_position.y + level * heightAt(source);
   }
-  vec2 uv = (source - u_rect.xy) / u_rect.zw;
-  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) discard;
+  // Chaque élément est dessiné seul : on ne lit pas la capture hors de sa boîte.
+  if (source.x < u_box.x || source.y < u_box.y || source.x > u_box.z || source.y > u_box.w) discard;
+  vec2 uv = source / u_size;
   gl_FragColor = texture2D(u_texture, uv) * (1.0 + min(level, 0.0) * 0.3);
 }`;
 
+// « elements » : { element, bleed }, bleed étant la marge (px) à reprendre autour
+// de la boîte pour ce qui en déborde.
 export function mountHeroWave({ hero, elements, origin }) {
   const canvas = document.createElement('canvas');
   canvas.className = 'hero-wave';
@@ -84,7 +90,7 @@ export function mountHeroWave({ hero, elements, origin }) {
 
   const program = createProgram(gl, VERTEX, FRAGMENT);
   const location = name => gl.getUniformLocation(program, name);
-  const uniforms = Object.fromEntries(['u_size', 'u_rect', 'u_origin', 'u_radius', 'u_reach',
+  const uniforms = Object.fromEntries(['u_size', 'u_box', 'u_origin', 'u_radius', 'u_reach',
     'u_strength', 'u_height', 'u_texture'].map(name => [name, location(name)]));
   const buffer = gl.createBuffer();
   const position = gl.getAttribLocation(program, 'a_position');
@@ -92,60 +98,119 @@ export function mountHeroWave({ hero, elements, origin }) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  let layers = [];
+  const items = elements.map(({ element, bleed = 1 }) => ({ element, bleed, box: null, contact: Infinity, hidden: false }));
+  let shot = null;
+  let texture = null;
+  let fontEmbedCSS;
   let size = { width: 0, height: 0 };
   let center = { x: 0, y: 0, ratio: 1 };
   let radius = 0;
-  let swapped = false;
   let stale = true;
   let capturing = false;
+  let requested = false;
+  let captureTimer;
   let destroyed = false;
+  const anyHidden = () => items.some(item => item.hidden);
 
   function measure() {
-    const box = hero.getBoundingClientRect();
-    size = { width: box.width, height: box.height };
+    const area = hero.getBoundingClientRect();
+    size = { width: area.width, height: area.height };
     const density = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(size.width * density);
     canvas.height = Math.round(size.height * density);
     center = origin();
-    for (const layer of layers) {
-      const rect = layer.element.getBoundingClientRect();
-      layer.rect = [rect.left - box.left, rect.top - box.top, rect.width, rect.height];
+    for (const item of items) {
+      const rects = [item.element, ...item.element.children]
+        .map(element => element.getBoundingClientRect())
+        .filter(rect => rect.width && rect.height);
+      if (!rects.length) {
+        item.box = null;
+        item.contact = Infinity;
+        continue;
+      }
+      const left = Math.min(...rects.map(rect => rect.left)) - area.left - item.bleed;
+      const top = Math.min(...rects.map(rect => rect.top)) - area.top - item.bleed;
+      const right = Math.max(...rects.map(rect => rect.right)) - area.left + item.bleed;
+      const bottom = Math.max(...rects.map(rect => rect.bottom)) - area.top + item.bleed;
+      item.box = [left, top, right, bottom];
+      item.contact = Math.hypot(
+        Math.max(left - center.x, 0, center.x - right),
+        Math.max(top - center.y, 0, center.y - bottom),
+      );
     }
   }
 
   async function capture() {
-    if (capturing || swapped || destroyed) return;
+    if (destroyed) return;
+    if (capturing) {
+      requested = true;
+      return;
+    }
+    const { width, height } = hero.getBoundingClientRect();
+    // Les éléments déjà remplacés sont masqués, donc absents de la nouvelle
+    // capture : on les reprend de la précédente, si elle a la même taille.
+    const kept = items.filter(item => item.hidden);
+    if (kept.length && (shot?.area.width !== width || shot.area.height !== height)) return;
     capturing = true;
+    requested = false;
     try {
       const pixelRatio = Math.min(devicePixelRatio || 1, 2);
-      const fontEmbedCSS = await getFontEmbedCSS(hero);
-      const { width, height } = hero.getBoundingClientRect();
-      const shot = await toCanvas(hero, {
+      fontEmbedCSS ??= await getFontEmbedCSS(hero);
+      const next = await toCanvas(hero, {
         pixelRatio, fontEmbedCSS, width, height,
         style: { background: 'none', position: 'relative', inset: 'auto', margin: '0', transform: 'none' },
         filter: keep,
       });
-      if (destroyed) return;
-      for (const layer of layers) gl.deleteTexture(layer.texture);
-      layers = [{ element: hero, texture: upload(gl, shot) }];
+      // Un élément masqué ou rétabli entre-temps : capture incertaine, on garde
+      // l'ancienne et on recommencera au repos.
+      if (destroyed || items.some(item => item.hidden !== kept.includes(item))) return;
+      const context = next.getContext('2d');
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      const ratio = next.width / width;
+      for (const { box } of kept) {
+        const [x, y, right, bottom] = box.map(value => Math.round(value * ratio));
+        const [left, top] = [Math.max(0, x), Math.max(0, y)];
+        const w = Math.min(next.width, right) - left;
+        const h = Math.min(next.height, bottom) - top;
+        if (w > 0 && h > 0) context.drawImage(shot.canvas, left, top, w, h, left, top, w, h);
+      }
+      shot = { canvas: next, area: { width, height } };
+      gl.deleteTexture(texture);
+      texture = upload(gl, next);
       stale = false;
       measure();
+      // Capturé pendant un survol : à refaire une fois le pointeur parti.
+      const hovered = items.find(item => item.element.matches(':hover'));
+      hovered?.element.addEventListener('pointerleave', () => refreshCapture(500), { once: true });
       if (radius > 0) update(radius, true);
     } catch (error) {
       console.warn('Ondulation du hero indisponible :', error);
     } finally {
       capturing = false;
+      if (requested) refreshCapture();
     }
   }
 
-  function swap(on) {
-    if (swapped === on) return;
-    swapped = on;
-    canvas.style.visibility = on ? 'visible' : 'hidden';
-    for (const element of elements) element.style.visibility = on ? 'hidden' : '';
-    // Retour au repos après un redimensionnement : captures à refaire.
-    if (!on && stale) capture();
+  function refreshCapture(delay = 80) {
+    stale = true;
+    clearTimeout(captureTimer);
+    captureTimer = setTimeout(capture, delay);
+  }
+
+  // Remplace les éléments que l'onde touche, rend les autres à la page.
+  function swap(limit) {
+    const before = anyHidden();
+    for (const item of items) {
+      const hidden = item.contact < limit;
+      if (item.hidden === hidden) continue;
+      item.hidden = hidden;
+      item.element.style.visibility = hidden ? 'hidden' : '';
+    }
+    const after = anyHidden();
+    if (before === after) return;
+    canvas.style.visibility = after ? 'visible' : 'hidden';
+    // Retour au repos avec une capture périmée : à refaire.
+    if (!after && stale) refreshCapture();
   }
 
   function render() {
@@ -167,16 +232,17 @@ export function mountHeroWave({ hero, elements, origin }) {
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
     const pad = height + 4;  // débordement possible du contenu ondulé
-    for (const { rect: [x, y, w, h], texture } of layers) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    for (const { box, hidden } of items) {
+      if (!hidden || !box) continue;
       // Quadrilatère agrandi : le contenu ondulé peut déborder de sa boîte.
-      const left = x - pad, top = y - pad, right = x + w + pad, bottom = y + h + pad;
+      const [left, top, right, bottom] = [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad];
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
         left, top, right, top, left, bottom,
         left, bottom, right, top, right, bottom,
       ]), gl.DYNAMIC_DRAW);
-      gl.uniform4f(uniforms.u_rect, x, y, w, h);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.uniform4f(uniforms.u_box, ...box);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
   }
@@ -184,21 +250,23 @@ export function mountHeroWave({ hero, elements, origin }) {
   function update(nextRadius, force = false) {
     if (!force && nextRadius === radius) return;
     radius = nextRadius;
-    if (!layers.length || radius <= 0) {
-      swap(false);
+    if (!texture || radius <= 0) {
+      swap(-Infinity);
       return;
     }
-    swap(true);
-    render();
+    swap(radius + portalWave(radius, center.ratio).reach);
+    if (anyHidden()) render();
   }
 
   const resize = new ResizeObserver(() => {
-    stale = true;
     measure();
-    if (swapped) render();
-    else capture();
+    update(radius, true);
+    refreshCapture();
   });
   resize.observe(hero);
+  // Changement de projet à la une : la carte visible n'est plus celle capturée.
+  const slides = new MutationObserver(() => refreshCapture());
+  for (const { element } of items) slides.observe(element, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 
   document.fonts.ready.then(() => {
     const idle = window.requestIdleCallback ?? (callback => setTimeout(callback, 200));
@@ -209,13 +277,15 @@ export function mountHeroWave({ hero, elements, origin }) {
     update,
     refresh() {
       measure();
-      if (swapped) render();
+      update(radius, true);
     },
     destroy() {
       destroyed = true;
+      clearTimeout(captureTimer);
       resize.disconnect();
-      swap(false);
-      for (const layer of layers) gl.deleteTexture(layer.texture);
+      slides.disconnect();
+      swap(-Infinity);
+      gl.deleteTexture(texture);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       canvas.remove();
     },

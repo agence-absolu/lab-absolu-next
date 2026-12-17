@@ -81,8 +81,11 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   // homepage-v2 : ces éléments ne bougent pas, ils ondulent (surcouche WebGL).
   const heroWave = homepageV2 ? mountHeroWave({
     hero,
-    // Ce que la capture remplace : tout le hero sauf le logo.
-    elements: [intro, hero.querySelector('.hero-art')].filter(Boolean),
+    // Chacun est remplacé par sa capture quand l'onde l'atteint. Le « + » des
+    // coordonnées dépasse de leur boîte.
+    elements: [
+      ...hero.querySelectorAll('.v2-intro > *, .hero-services > li, .featured > .v2-cta, .featured > .magnet'),
+    ].map(element => ({ element })).concat({ element: hero.querySelector('.coordinates'), bleed: 28 }),
     origin: () => portalGeometry(),
   }) : undefined;
   let origin;
