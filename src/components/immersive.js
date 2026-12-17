@@ -208,7 +208,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     for (const { left, right, y } of letters) {
       const previous = readingPositions.at(-1);
       if (Math.abs(y - previous.y) > 5) {
-        distance += Math.max(60, Math.abs(previous.x - left) * .5 + y - previous.y);
+        distance += Math.max(60, Math.abs(previous.x - left) * .8 + y - previous.y);
         readingPositions.push({ at: distance, x: left, y, breaks: true });
       }
       distance += Math.max(1, right + gap - readingPositions.at(-1).x);

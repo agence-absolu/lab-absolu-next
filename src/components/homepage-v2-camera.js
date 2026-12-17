@@ -85,7 +85,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   function measureLength() {
     const height = frame.clientHeight;
     const compact = frame.clientWidth <= 760;
-    const reading = gsap.utils.clamp(520, 1180, height * 1.12);
+    const reading = gsap.utils.clamp(600, 1370, height * 1.3);
     const hold = gsap.utils.clamp(220, 390, height * .38);
     const expertiseReveal = gsap.utils.clamp(330, 650, height * (compact ? .63 : .76));
     // Pause entre l'arrivée du point et son départ vers la carte, moins ce que la
