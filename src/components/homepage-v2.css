@@ -306,7 +306,7 @@
   pointer-events: none;
 }
 
-.homepage-v2 .v2-camera-frame .project-handoff.v2-card-growing { translate: none; transition: none; transform-origin: center; }
+.homepage-v2 .v2-camera-frame .project-handoff.v2-card-growing { transform-origin: center; }
 .homepage-v2 #expertises .skills-list { border-top: 0; }
 .homepage-v2 #expertises details:last-child { border-bottom: 0; }
 .homepage-v2 .v2-camera-frame #skills-title {
@@ -374,9 +374,15 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .homepage-v2.logo-billes-page.immersive-page .featured .magnet { transform: none; }
-  .homepage-v2.logo-billes-page.immersive-page .featured .featured-card {
-    transform: translate(var(--hero-x, 0), var(--hero-y, 0));
-    transition: transform .28s cubic-bezier(.22, .72, .24, 1);
+  /* Cartes qui suivent la souris : décalage calculé par card-drift.js. */
+  .homepage-v2.logo-billes-page.immersive-page {
+    .featured .featured-card,
+    .v2-camera-project .project-handoff,
+    .v2-camera-project .case-target .figma-case {
+      rotate: var(--drift-tilt, 0deg);
+      transition: none;
+      translate: var(--drift-x, 0) var(--drift-y, 0);
+    }
   }
 }
 

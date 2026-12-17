@@ -394,7 +394,8 @@ if (page) query.add('(hover: hover) and (pointer: fine) and (prefers-reduced-mot
       hide();
       return;
     }
-    const target = event.target.closest('.case-target');
+    // Sur homepage-v2, les cartes sont animées par card-drift.js.
+    const target = homepageV2 ? null : event.target.closest('.case-target');
     if (trackedCard && trackedCard !== target) {
       trackedCard.style.removeProperty('--case-x');
       trackedCard.style.removeProperty('--case-y');
@@ -405,9 +406,9 @@ if (page) query.add('(hover: hover) and (pointer: fine) and (prefers-reduced-mot
       target.style.setProperty('--case-x', ((event.clientX - box.left) / box.width - .5) * 12 + 'px');
       target.style.setProperty('--case-y', ((event.clientY - box.top) / box.height - .5) * 12 + 'px');
     }
-    const featureCard = event.target.closest(homepageV2 ? '.featured .featured-card' : '.featured .magnet');
+    const featureCard = homepageV2 ? null : event.target.closest('.featured .magnet');
     const yellow = event.target.closest(homepageV2 ? '.v2-cta--tab, .contact-footer-link' : '.featured .hero-arrow');
-    const largeCard = event.target.closest('.handoff-track');
+    const largeCard = homepageV2 ? null : event.target.closest('.handoff-track');
     for (const [hit, owner, prefix, range] of [
       [featureCard, featured, '--hero', 24],
       [homepageV2 ? null : yellow, featured, '--yellow', 24],

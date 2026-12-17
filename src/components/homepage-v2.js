@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { useHomepageScroll } from './homepage-v2-scroll';
 import { mountFooterPortal } from './homepage-v2-footer';
+import { mountCardDrift } from './card-drift';
 const page = document.querySelector('.homepage-v2');
 const hero = page.querySelector('.hero');
 const footer = page.querySelector('.footer');
@@ -78,6 +79,8 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
 });
 
 motion.add('(min-height: 600px) and (prefers-reduced-motion: no-preference)', () => mountFooterPortal(page));
+
+motion.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => mountCardDrift(page));
 
 motion.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
   const events = new AbortController();
