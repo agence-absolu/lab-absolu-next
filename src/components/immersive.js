@@ -259,6 +259,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       : fraction;
     setReadingX(gsap.utils.interpolate(here.x, there.x, horizontal));
     setReadingY(gsap.utils.interpolate(here.y, there.y, vertical));
+    camera?.paintDot();
     revealTimeline.time(reading.progress);
   }
   locateWords();

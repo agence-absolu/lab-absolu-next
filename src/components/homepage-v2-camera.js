@@ -39,8 +39,6 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   const statementExtras = [...statement.children].filter(element =>
     element !== readingDot && !element.matches('.statement-text'),
   );
-  const statementPunctuation = statement.querySelector('.statement-punctuation');
-  const punctuationToken = statementPunctuation.closest('.title-word');
   const projectsTitle = title.querySelector('h2');
   const projectsLink = title.querySelector('.v2-cta');
   const track = document.createElement('div');
@@ -67,7 +65,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   let lastExpertiseProgress;
   let lastProjectProgress;
   let lastStackDistance;
-  let dotTravel;
+  let dotTarget;
+  let dotProgress = 0;
   let covered;
   let expertiseTimeline;
   let scrollTrigger;
@@ -132,12 +131,11 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     lastStackDistance = undefined;
     const frameBox = frame.getBoundingClientRect();
     const origin = expertiseDot.getBoundingClientRect();
-    const source = statementPunctuation.getBoundingClientRect();
-    const transform = getComputedStyle(punctuationToken).transform;
-    const sourceShift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
-    dotTravel = {
-      x: origin.left + origin.width / 2 - source.left - source.width / 2,
-      y: origin.top + origin.height / 2 - source.top + sourceShift - source.height * .72 - 4.5,
+    // Arrivée du point de lecture (9 px), dans le repère de ses x et y.
+    const source = statement.getBoundingClientRect();
+    dotTarget = {
+      x: origin.left + origin.width / 2 - source.left - 4.5,
+      y: origin.top + origin.height / 2 - source.top - 4.5,
       scale: origin.width / 9,
     };
     const destination = cardTrack.getBoundingClientRect();
@@ -215,17 +213,24 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const docked = progress >= .74;
     expertiseDot.style.visibility = docked ? '' : 'hidden';
     readingDot.style.opacity = docked ? '0' : '';
-    if (progress === 0 || docked) {
-      readingDot.style.removeProperty('translate');
-      setDotScaleX(1);
-      setDotScaleY(1);
-      return;
-    }
-    const travel = ease(segment(progress, .44, .74));
-    readingDot.style.translate = (dotTravel.x * travel) + 'px ' + (dotTravel.y * travel) + 'px';
-    const scale = blend(1, dotTravel.scale, travel);
+    dotProgress = docked ? 0 : ease(segment(progress, .44, .74));
+    const scale = blend(1, dotTarget.scale, dotProgress);
     setDotScaleX(scale);
     setDotScaleY(scale);
+    paintDot();
+  }
+
+  // La lecture suit le défilement avec du retard : le point peut quitter le
+  // manifeste avant d'en avoir atteint la fin. Le trajet part donc de sa position
+  // du moment, et immersive.js le recalcule dès qu'elle change.
+  function paintDot() {
+    if (!dotProgress) {
+      readingDot.style.removeProperty('translate');
+      return;
+    }
+    const x = (dotTarget.x - gsap.getProperty(readingDot, 'x')) * dotProgress;
+    const y = (dotTarget.y - gsap.getProperty(readingDot, 'y')) * dotProgress;
+    readingDot.style.translate = x + 'px ' + y + 'px';
   }
 
   function paintProject(progress) {
@@ -388,6 +393,6 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     setDotScaleY(1);
   }
 
-  return { track, readingDistance: () => lengths.reading, init, destroy };
+  return { track, readingDistance: () => lengths.reading, paintDot, init, destroy };
 }
 
