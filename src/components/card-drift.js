@@ -12,9 +12,12 @@ const STACK = [
   { x: 18, y: 4, tilt: .04, stiffness: 7 },
   { x: 6, y: 16, tilt: -.1, stiffness: 9 },
 ];
+// Part du mouvement donnée aux cartes de la pile qui ne sont pas sous le curseur.
+const COMPANION = .6;
 // Délai sans mouvement ni défilement au-delà duquel la carte se recale.
 const REST = 150;
 
+// Toutes les cartes visibles de la pile réagissent ensemble, chacune à sa façon.
 // Les cartes suivent la souris tant qu'elle bouge et reviennent à leur place dès
 // qu'elle s'arrête, qu'elle sort ou que la page défile. Le ressort est amorti :
 // la vitesse reste continue, même quand la cible change en plein mouvement.
@@ -28,10 +31,32 @@ export function mountCardDrift(page) {
   let scrolledAt = -Infinity;
   let running = false;
 
-  function settle(except) {
-    for (const [card, state] of states) {
-      if (card !== except) state.targetX = state.targetY = 0;
-    }
+  function settle() {
+    for (const state of states.values()) state.targetX = state.targetY = 0;
+  }
+
+  // Les cartes encore en route sont inertes : elles ne reçoivent pas le curseur,
+  // d'où la recherche par position plutôt que par event.target.
+  function pileUnder(event) {
+    const scene = page.querySelector('.v2-camera-project');
+    if (!scene || scene.inert || event.target.closest?.('.rail, .project-menu')) return null;
+    const cards = [scene.querySelector('.project-handoff'), ...stacked].filter(card => {
+      const { top, bottom } = card.getBoundingClientRect();
+      return bottom > 0 && top < innerHeight && getComputedStyle(card).visibility === 'visible';
+    });
+    const hovered = cards.findLast(card => {
+      const { left, right, top, bottom } = card.getBoundingClientRect();
+      return event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
+    });
+    return hovered && { cards, hovered, box: scene.querySelector('.handoff-track').getBoundingClientRect() };
+  }
+
+  function aim(card, event, box, weight) {
+    const state = states.get(card) ?? { atX: 0, atY: 0, speedX: 0, speedY: 0, style: styleOf(card) };
+    const ratio = (pointer, start, size) => gsap.utils.clamp(-.5, .5, (pointer - start) / size - .5);
+    state.targetX = ratio(event.clientX, box.left, box.width) * state.style.x * weight;
+    state.targetY = ratio(event.clientY, box.top, box.height) * state.style.y * weight;
+    states.set(card, state);
   }
 
   function tick(time, delta) {
@@ -74,16 +99,12 @@ export function mountCardDrift(page) {
       settle();
       return;
     }
-    const hit = event.target.closest?.('.featured-card, .project-handoff, .case-target');
-    const card = hit?.matches('.case-target') ? hit.querySelector('.figma-case') : hit;
-    settle(card);
-    if (!card?.matches(CARDS)) return;
-    const state = states.get(card) ?? { atX: 0, atY: 0, speedX: 0, speedY: 0, style: styleOf(card) };
-    const box = card.getBoundingClientRect();
-    const ratio = (pointer, start, size) => gsap.utils.clamp(-.5, .5, (pointer - start) / size - .5);
-    state.targetX = ratio(event.clientX, box.left - state.atX, box.width) * state.style.x;
-    state.targetY = ratio(event.clientY, box.top - state.atY, box.height) * state.style.y;
-    states.set(card, state);
+    settle();
+    const feature = event.target.closest?.('.featured .featured-card');
+    const pile = feature ? null : pileUnder(event);
+    if (feature) aim(feature, event, feature.closest('.featured').getBoundingClientRect(), 1);
+    pile?.cards.forEach(card => aim(card, event, pile.box, card === pile.hovered ? 1 : COMPANION));
+    if (!feature && !pile) return;
     if (!running) {
       gsap.ticker.add(tick);
       running = true;
