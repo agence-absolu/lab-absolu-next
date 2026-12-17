@@ -6,7 +6,13 @@ import { splitTitle } from './split-titles';
 const clamp = gsap.utils.clamp(0, 1);
 const blend = gsap.utils.interpolate;
 const ease = gsap.parseEase('power2.inOut');
+const rise = gsap.parseEase('power2.out');
 const segment = (progress, start, end) => clamp((progress - start) / (end - start));
+// Part du trajet « expertises → projets » où la carte a fini de grandir. Elle
+// recouvre alors le bloc noir ; le titre des projets peut sortir de derrière.
+const CARD_GROWN = .7;
+// « Tous nos projets » sort à son tour, et la carte suivante arrive avec lui.
+const LINK_OUT = .81;
 
 export function mountFixedCamera({ readingScene, statement, readingDot, expertise, projectShowcase, card }) {
   const panel = expertise.querySelector('.skills-panel');
@@ -31,8 +37,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   );
   const statementPunctuation = statement.querySelector('.statement-punctuation');
   const punctuationToken = statementPunctuation.closest('.title-word');
-  const support = [...copy.querySelectorAll(':scope > :not(h2)')];
-  const displaced = [...support, ...rows].map(element => ({ element, shift: 0 }));
+  const projectsTitle = title.querySelector('h2');
+  const projectsLink = title.querySelector('.v2-cta');
   const track = document.createElement('div');
   const frame = document.createElement('div');
   const project = document.createElement('section');
@@ -58,6 +64,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   let lastProjectProgress;
   let lastStackDistance;
   let dotTravel;
+  let covered;
   let expertiseTimeline;
   let scrollTrigger;
   const abort = new AbortController();
@@ -80,21 +87,56 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const projectStep = compact
       ? gsap.utils.clamp(460, 680, height * .70)
       : gsap.utils.clamp(900, 1100, height * 1.04);
-    const firstProjectHold = projectStep * .30;
+    const stackStart = morphEnd - projectReveal * (1 - LINK_OUT);
     lengths = {
       reading,
       expertiseStart: reading + hold,
       expertiseEnd: reading + hold + expertiseReveal,
       projectStart: reading + hold + expertiseReveal + expertiseHold,
-      morphEnd, projectStep, firstProjectHold,
-      end: morphEnd + firstProjectHold + projectStep * stack.length,
+      morphEnd, projectStep, stackStart,
+      end: stackStart + projectStep * stack.length,
     };
     track.style.setProperty('--v2-camera-travel', lengths.end + 'px');
   }
 
   measureLength();
 
+  // Hauteur du bloc noir avec l'accordéon le plus long ouvert : un seul l'est à
+  // la fois, le bloc ne change donc plus de taille quand on passe de l'un à l'autre.
+  function tallestPanel() {
+    const opened = rows.find(row => row.open);
+    frame.style.setProperty('--v2-panel-height', '0px');
+    let tallest = 0;
+    for (const row of rows) {
+      row.open = true;
+      tallest = Math.max(tallest, Math.ceil(panel.getBoundingClientRect().height));
+    }
+    if (opened) opened.open = true;
+    else for (const row of rows) row.open = false;
+    return tallest;
+  }
+
+  // Le bloc noir et la carte projet occupent le même rectangle, assez bas pour
+  // laisser la place au titre des projets. Si l'écran est trop court, la carte
+  // perd la hauteur qui manque et le bloc noir s'efface derrière elle.
+  function layoutScene() {
+    const height = frame.clientHeight;
+    const panelHeight = tallestPanel();
+    const head = title.offsetHeight;
+    const cardTop = Math.round(Math.max((height - panelHeight) / 2, head + 16));
+    // 44 px sous la carte : les tranches des projets empilés (--stack-step).
+    const cardHeight = Math.min(panelHeight, height - 44 - cardTop);
+    const panelTop = Math.max(12, Math.min(cardTop, height - 12 - panelHeight));
+    covered = cardHeight === panelHeight && panelTop === cardTop;
+    frame.style.setProperty('--v2-panel-height', panelHeight + 'px');
+    frame.style.setProperty('--v2-panel-top', panelTop + 'px');
+    frame.style.setProperty('--v2-card-height', cardHeight + 'px');
+    frame.style.setProperty('--v2-head-top', cardTop - head + 'px');
+    return head;
+  }
+
   function measure() {
+    const head = layoutScene();
     lastExpertiseProgress = undefined;
     lastProjectProgress = undefined;
     lastStackDistance = undefined;
@@ -115,8 +157,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       x: origin.left + origin.width / 2 - frameBox.left,
       y: origin.top + origin.height / 2 - frameBox.top,
       diameter: origin.width,
-      compact: frameBox.width <= 760,
-      width, height,
+      head, width, height,
       stackTravel: frameBox.bottom - destination.top + 16,
       targetX: destination.left + destination.width / 2 - frameBox.left,
       targetY: destination.top + height / 2 - frameBox.top,
@@ -131,15 +172,6 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
         lineTop = row;
       }
       lines.at(-1).push(token);
-    }
-
-    for (const item of displaced) {
-      const box = item.element.getBoundingClientRect();
-      item.left = box.left - frameBox.left;
-      item.right = box.right - frameBox.left;
-      item.top = box.top - frameBox.top - item.shift
-        - (parseFloat(item.element.style.getPropertyValue('--v2-row-rise')) || 0);
-      item.bottom = item.top + box.height;
     }
     buildExpertise();
   }
@@ -209,25 +241,17 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   function paintProject(progress) {
     if (progress === lastProjectProgress) return;
     lastProjectProgress = progress;
-    const { x, y, diameter, compact, width, height, targetX, targetY } = projectGeometry;
+    const { x, y, diameter, head, width, height, targetX, targetY } = projectGeometry;
     // Expand the actual paint window. Its 20px corners stay in screen pixels.
-    const growth = segment(progress, 0, 1);
+    // Du point à la carte en un seul mouvement : elle reste toujours dans le
+    // rectangle final et recouvre le contenu du bloc noir, qui ne bouge pas.
+    const growth = segment(progress, 0, CARD_GROWN);
     const expansion = growth * growth * (3 - 2 * growth);
     const cardWidth = blend(diameter, width, expansion);
     const cardHeight = blend(diameter, height, expansion);
-    const travel = ease(segment(progress, .22, 1));
-    const openingX = Math.min(x + (cardWidth - diameter) / 2, targetX + (width - cardWidth) / 2);
-    const openingY = y + (cardHeight - diameter) / 2;
-    const centerX = blend(openingX, targetX, travel);
-    const centerY = blend(openingY, targetY, travel);
-    const edgeLeft = centerX - cardWidth / 2;
-    const edgeRight = centerX + cardWidth / 2;
-    const edgeTop = centerY - cardHeight / 2;
-    const edgeBottom = centerY + cardHeight / 2;
-    const photo = ease(segment(progress, .27, .73));
-    // Les textes blancs s'effacent avant le fond noir qui les porte.
-    const release = 1 - ease(segment(progress, .36, .58));
-    const pushStart = ease(segment(progress, .01, .17));
+    const centerX = blend(x, targetX, expansion);
+    const centerY = blend(y, targetY, expansion);
+    const photo = ease(segment(progress, .2, .58));
     const morphing = progress > 0 && progress < 1;
     const verticalInset = (height - cardHeight) / 2;
     const horizontalInset = (width - cardWidth) / 2;
@@ -239,32 +263,16 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       ? 'inset(' + verticalInset + 'px ' + horizontalInset + 'px round 20px)' : '';
     card.style.setProperty('--handoff-shade', photo);
     image.style.opacity = photo;
+    panel.style.opacity = covered ? '' : 1 - ease(segment(progress, .4, CARD_GROWN));
 
-    // One displacement per column preserves the accordion's rhythm.
-    // On mobile the copy and the rows share one column and move together.
-    const displacement = [0, 0];
-    const groupFor = index => compact || index < support.length ? 0 : 1;
-    for (const [index, item] of displaced.entries()) {
-      if (item.top < y - 28) continue;
-      const group = groupFor(index);
-      const distance = Math.max(item.left - edgeRight, edgeLeft - item.right, 0);
-      const reach = 1 - ease(clamp(distance / 175));
-      const clearance = Math.max(0, edgeBottom + 36 - item.top);
-      displacement[group] = Math.max(displacement[group], reach * clearance * pushStart);
-    }
-    for (const [index, item] of displaced.entries()) {
-      item.shift = displacement[groupFor(index)];
-      const leftGap = Math.max(item.left - edgeRight, edgeLeft - item.right, 0);
-      const verticalGap = Math.max(item.top + item.shift - edgeBottom, edgeTop - item.bottom - item.shift, 0);
-      const nearby = 1 - ease(clamp(Math.hypot(leftGap, verticalGap) / 50));
-      const clear = item.top < y - 28 ? 1 - nearby * ease(segment(progress, .08, .28)) : 1;
-      item.element.style.setProperty('--v2-push-y', item.shift + 'px');
-      item.element.style.setProperty('--v2-wave-ink', release * clear);
-    }
-    headline.style.setProperty('--v2-title-exit', 1 - ease(segment(progress, .18, .45)));
-    panel.style.setProperty('--v2-panel-exit', 1 - ease(segment(progress, .52, .78)));
-    caption.forEach(element => { element.style.opacity = ease(segment(progress, .67, .96)); });
-    title.style.opacity = ease(segment(progress, .72, .97));
+    caption.forEach(element => { element.style.opacity = ease(segment(progress, CARD_GROWN - .04, .9)); });
+    // Une fois la carte en place, le titre sort de derrière elle, puis le lien.
+    title.style.visibility = progress > CARD_GROWN ? '' : 'hidden';
+    const titleRise = rise(segment(progress, CARD_GROWN, .88));
+    const linkRise = rise(segment(progress, LINK_OUT, 1));
+    projectsTitle.style.translate = '0 ' + (1 - titleRise) * head + 'px';
+    projectsTitle.style.opacity = titleRise;
+    projectsLink.style.translate = '0 ' + (1 - linkRise) * head + 'px';
   }
 
   function render(trigger) {
@@ -273,10 +281,10 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const revealExpertise = segment(distance, lengths.expertiseStart, lengths.expertiseEnd);
     const revealProjects = segment(distance, lengths.projectStart, lengths.morphEnd);
     const stackDistance = gsap.utils.clamp(0, lengths.projectStep * stack.length,
-      distance - lengths.morphEnd - lengths.firstProjectHold);
+      distance - lengths.stackStart);
     if (stackDistance !== lastStackDistance) paintStack(stackDistance);
     paintExpertise(distance);
-    expertise.style.visibility = revealExpertise < .34 || revealProjects >= .92 ? 'hidden' : 'visible';
+    expertise.style.visibility = revealExpertise < .34 || revealProjects >= CARD_GROWN ? 'hidden' : 'visible';
     expertise.toggleAttribute('inert', revealExpertise < .86 || revealProjects > .15);
     project.style.visibility = revealProjects > 0 ? 'visible' : 'hidden';
     project.toggleAttribute('inert', revealProjects < .93);
@@ -313,6 +321,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       render(scrollTrigger);
     });
     resize.observe(panel);
+    resize.observe(title);
     abort.signal.addEventListener('abort', () => resize.disconnect(), { once: true });
 
     function goToScene(hash) {
@@ -371,16 +380,19 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     card.style.removeProperty('--handoff-shade');
     image.style.removeProperty('opacity');
     panel.style.removeProperty('--v2-panel-entry');
-    panel.style.removeProperty('--v2-panel-exit');
+    panel.style.removeProperty('opacity');
+    for (const element of [projectsTitle, projectsLink]) {
+      element.style.removeProperty('opacity');
+      element.style.removeProperty('translate');
+    }
     headline.style.removeProperty('--v2-title-entry');
-    headline.style.removeProperty('--v2-title-exit');
     for (const element of [headline]) {
       element.style.removeProperty('transform');
       element.style.removeProperty('clip-path');
       element.style.removeProperty('opacity');
     }
-    for (const element of new Set([copy, ...displaced.map(item => item.element)])) {
-      for (const prop of ['--v2-skills-support', '--v2-row-entry', '--v2-row-rise', '--v2-push-y', '--v2-wave-ink']) element.style.removeProperty(prop);
+    for (const element of [copy, ...rows]) {
+      for (const prop of ['--v2-skills-support', '--v2-row-entry', '--v2-row-rise']) element.style.removeProperty(prop);
     }
     setDotScaleX(1);
     setDotScaleY(1);

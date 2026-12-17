@@ -152,24 +152,29 @@
   min-height: 0;
 }
 .homepage-v2 .v2-camera-frame > #expertises {
+  align-content: start;
   display: grid;
-  align-content: safe center;
   overflow-y: auto;
-  padding-block: 24px;
+  padding-block: var(--v2-panel-top, 24px) 12px;
 }
+/* Même rectangle que le bloc noir : layoutScene(), homepage-v2-camera.js. */
 .homepage-v2 .v2-camera-frame .v2-camera-project {
-  z-index: 3;
+  align-content: start;
   display: grid;
-  align-content: center;
+  padding-block: var(--v2-head-top, 0px) 0;
+  z-index: 4;
+
+  /* Devant le titre, qui sort de derrière la carte. */
+  .handoff-track { position: relative; z-index: 1; }
 }
 .homepage-v2 .v2-camera-project .project-handoff {
   min-height: 0;
-  height: min(61svh, 580px);
+  height: var(--v2-card-height, 61svh);
   margin-bottom: 0;
   transform-origin: top left;
 }
 .homepage-v2.immersive-page .v2-camera-project .project-handoff { --handoff-shade: 0; }
-.homepage-v2 .v2-camera-project .section-head { margin: 0 auto clamp(12px, 2vw, 26px); width: min(100%, 1140px); }
+.homepage-v2 .v2-camera-project .section-head { margin: 0; width: 100%; }
 .homepage-v2 .v2-camera-project .section-head h2 { font-size: clamp(32px, 6.2vw, 92px); }
 .homepage-v2 .v2-project-continuation { padding-top: clamp(22px, 4vw, 56px); }
 @media (max-width: 760px) {
@@ -177,7 +182,6 @@
   .homepage-v2 .v2-camera-frame #expertises h2 { font-size: clamp(32px, 9.5vw, 58px); }
   .homepage-v2 .v2-camera-frame #expertises .skills-copy p { margin: 8px 0; }
   .homepage-v2 .v2-camera-frame #expertises .skills-list summary { padding-block: 10px; }
-  .homepage-v2 .v2-camera-project .project-handoff { height: min(56svh, 400px); }
   .homepage-v2 .v2-camera-project .section-head { align-items: start; flex-direction: column; gap: 6px; }
 }
 
@@ -189,7 +193,6 @@
   z-index: 3;
 }
 .homepage-v2 .v2-camera-frame .statement-punctuation { color: transparent; }
-.homepage-v2 .v2-camera-frame .v2-camera-project { padding-block: 0; }
 @media (max-width: 760px) {
   .homepage-v2 .v2-camera-frame > :is(#expertises, .v2-camera-project) { padding-inline-start: 65px; }
 }
@@ -209,6 +212,7 @@
 .homepage-v2 .expertises-point.is-morphing .v2-expertise-dot { visibility: hidden; }
 .homepage-v2.immersive-page.logo-billes-page .v2-camera-project .project-handoff {
   border-radius: 20px;
+  max-width: none;
   transform-origin: center;
 }
 .homepage-v2 .v2-footer-track {
@@ -253,18 +257,16 @@
 .homepage-v2 .case-grid { gap: var(--v2-project-gap); }
 .homepage-v2 .projects:not(.v2-camera-project) .project-handoff { margin-bottom: var(--v2-project-gap); }
 .homepage-v2 .v2-project-continuation { padding-top: var(--v2-project-gap); }
-.homepage-v2 .v2-camera-frame .v2-camera-project { align-content: end; z-index: 4; }
 .homepage-v2 .v2-camera-project .project-handoff { margin-bottom: 0; }
 .homepage-v2 #expertises .skills-panel { border: 0; }
 .homepage-v2 .v2-camera-frame #expertises .skills-copy > :not(h2) {
-  translate: 0 var(--v2-push-y, 0px);
-  opacity: calc(var(--v2-skills-support, 1) * var(--v2-wave-ink, 1));
+  opacity: var(--v2-skills-support, 1);
 }
 .homepage-v2 .v2-camera-frame #expertises details {
   position: relative;
   border-color: transparent;
-  translate: 0 calc(var(--v2-row-rise, 0px) + var(--v2-push-y, 0px));
-  opacity: calc(var(--v2-row-entry, 1) * var(--v2-wave-ink, 1));
+  translate: 0 var(--v2-row-rise, 0px);
+  opacity: var(--v2-row-entry, 1);
 }
 .homepage-v2 .v2-camera-frame #expertises details:not(:last-child)::after {
   content: '';
@@ -281,7 +283,7 @@
 .homepage-v2 #expertises .skills-list { border-top: 0; }
 .homepage-v2 #expertises details:last-child { border-bottom: 0; }
 .homepage-v2 .v2-camera-frame #skills-title {
-  opacity: calc(var(--v2-title-entry, 1) * var(--v2-title-exit, 1));
+  opacity: var(--v2-title-entry, 1);
 }
 
 .homepage-v2.logo-billes-page.immersive-page .immersive-cursor {
@@ -308,10 +310,6 @@
 .homepage-v2 .featured-caption img { display: inline-block; vertical-align: middle; }
 
 .homepage-v2 .v2-project-continuation[hidden] { display: none; }
-.homepage-v2 .v2-camera-frame .v2-camera-project {
-  align-content: center;
-  padding-bottom: 48px;
-}
 .homepage-v2 .v2-camera-project .handoff-track > .case-grid { display: contents; }
 /* Cartes de l'empilement déplacées à chaque image (paintStack, homepage-v2-camera.js) :
    un calque chacune, pour les faire glisser au lieu de les redessiner. */
@@ -320,8 +318,6 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  width: min(100%, 1140px);
-  margin-inline: auto;
   translate: 0 calc(110% + var(--stack-step));
 }
 .homepage-v2 .v2-camera-project .case-target:nth-child(1) { --stack-step: 12px; }
@@ -515,6 +511,18 @@
   }
 }
 
+/* Du bord droit de la 1re colonne au bord gauche de la dernière. */
+@media (min-width: 761px) {
+  .homepage-v2.logo-billes-page.immersive-page :is(#expertises, .v2-camera-project) {
+    --grid-column: calc(
+      (100% - var(--grid-margin-left) - var(--grid-margin-right) - (var(--grid-columns) - 1) * var(--grid-gutter))
+      / var(--grid-columns)
+    );
+    padding-inline: calc(var(--grid-margin-left) + var(--grid-column)) calc(var(--grid-margin-right) + var(--grid-column));
+    width: 100%;
+  }
+}
+
 /* « Ce que nous faisons » : bloc noir (Figma 895:88466). Les tailles suivent la
    largeur du bloc : 1104 px sur la maquette, dont 1006 utiles. */
 .homepage-v2.logo-billes-page.immersive-page #expertises {
@@ -524,11 +532,10 @@
     border-radius: 20px;
     container-type: inline-size;
     isolation: isolate;
-    /* Les lignes poussées par la carte projet ne sortent pas du fond noir. */
-    overflow: clip;
+    min-height: max(var(--v2-panel-floor, 0px), var(--v2-panel-height, 0px));
     position: relative;
 
-    /* Fond à part : il apparaît et s'efface avec la scène, sans fausser les
+    /* Fond à part : il apparaît avec la scène, sans fausser les
        mesures de la caméra (homepage-v2-camera.js). */
     &::after {
       background: #1e1e1e;
@@ -536,7 +543,7 @@
       border-radius: 20px;
       content: '';
       inset: 0;
-      opacity: calc(var(--v2-panel-entry, 1) * var(--v2-panel-exit, 1));
+      opacity: var(--v2-panel-entry, 1);
       pointer-events: none;
       position: absolute;
       scale: calc(.96 + .04 * var(--v2-panel-entry, 1));
@@ -548,20 +555,14 @@
   .skills-copy p,
   .skills-list details p { color: #bebebe; }
 
+  @media (min-width: 1101px) {
+    .skills-panel { --v2-panel-floor: min(574px, 100svh - 48px); }
+  }
   @media (min-width: 761px) {
-    /* Du bord droit de la 1re colonne au bord gauche de la dernière. */
-    --grid-column: calc(
-      (100% - var(--grid-margin-left) - var(--grid-margin-right) - (var(--grid-columns) - 1) * var(--grid-gutter))
-      / var(--grid-columns)
-    );
-    padding-inline: calc(var(--grid-margin-left) + var(--grid-column)) calc(var(--grid-margin-right) + var(--grid-column));
-    width: 100%;
-
     .skills-panel {
       align-items: center;
       gap: 48px;
       grid-template-columns: minmax(0, 333fr) minmax(0, 625fr);
-      min-height: min(574px, 100svh - 48px);
       padding: 48px;
     }
     h2 { font-size: clamp(38px, 8.65cqw, 150px); }
