@@ -146,11 +146,18 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
       else statementIntro.reverse();
     }
   }
-  const portal = gsap.timeline({
+  // Un recalcul (rechargement, redimensionnement) repasse le cercle par zéro puis
+  // le remet en place sans onUpdate : le manifeste resterait masqué.
+  let portal;
+  function syncPortal() {
+    measureWave();
+    if (portal) followPortal(portal.progress());
+  }
+  portal = gsap.timeline({
     defaults: { ease: 'none' },
     // homepage-v2 : la séquence est rallongée d'un écran (--v2-hero-hold) pour que
     // le hero reste fixe derrière le cercle. L'ouverture, elle, finit au même point.
-    scrollTrigger: { trigger: sequence, start: 'top top', end: homepageV2 ? 'bottom 200%' : 'bottom bottom', scrub: 1, invalidateOnRefresh: true, onRefresh: measureWave },
+    scrollTrigger: { trigger: sequence, start: 'top top', end: homepageV2 ? 'bottom 200%' : 'bottom bottom', scrub: 1, invalidateOnRefresh: true, onRefresh: syncPortal },
     onUpdate: () => followPortal(portal.progress()),
   });
   portal
