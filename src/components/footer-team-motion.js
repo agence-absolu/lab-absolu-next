@@ -37,6 +37,11 @@ async function loadNextPortrait() {
 }
 
 function sync() {
+  // Le logo se découvre avec l'ouverture du cercle : ses billes sont prêtes avant.
+  if (intersecting && !logoMounted && !reducedMotion.matches) {
+    mountParticleLogo(mark, { stage: footer, falls: true });
+    logoMounted = true;
+  }
   if (!footerIsVisible() || reducedMotion.matches) {
     if (timer !== undefined) {
       clearTimeout(timer);
@@ -44,10 +49,6 @@ function sync() {
       run += 1;
     }
     return;
-  }
-  if (!logoMounted) {
-    mountParticleLogo(mark);
-    logoMounted = true;
   }
   if (timer !== undefined) return;
   queued ??= loadNextPortrait();

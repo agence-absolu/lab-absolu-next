@@ -30,6 +30,8 @@ export function mountFooterPortal(page) {
   let portalTravel;
   let geometry;
   let lastAdvance;
+  let lastScroll = 0;
+  let lastJump = -Infinity;
   const transition = ScrollTrigger.create({
     id: 'absolu-footer-portal',
     trigger: track,
@@ -37,9 +39,12 @@ export function mountFooterPortal(page) {
     end: 'bottom bottom',
     onUpdate(trigger) {
       paint(trigger);
-      if (trigger.scroll() >= trigger.start + portalTravel) {
-        bendLogo(Math.abs(trigger.getVelocity()) / 1500);
-      }
+      const scroll = trigger.scroll();
+      // Un saut (lien « Contact ») n'est pas un défilement rapide.
+      if (Math.abs(scroll - lastScroll) > innerHeight / 2) lastJump = performance.now();
+      lastScroll = scroll;
+      const jumping = performance.now() - lastJump < 250;
+      pullLogo({ speed: jumping ? 0 : Math.max(0, trigger.getVelocity()) / 1000 });
     },
     onRefresh(trigger) {
       const height = frame.clientHeight;
@@ -49,32 +54,37 @@ export function mountFooterPortal(page) {
     },
   });
 
-  function setLogoEntrance(progress) {
-    const value = progress === null ? undefined : String(progress);
-    if (mark.dataset.footerEntrance === value) return;
-    if (value === undefined) delete mark.dataset.footerEntrance;
-    else mark.dataset.footerEntrance = value;
-    mark.dispatchEvent(new CustomEvent('footer-logo-entrance', { detail: progress }));
+  // Plus on défile vite vers le bas, plus les billes du logo sont attirées vers le
+  // bas de la fenêtre (particle-logo.js).
+  function pullLogo(detail) {
+    mark.dispatchEvent(new CustomEvent('logo-pull', { detail }));
   }
 
-  function bendLogo(strength) {
-    if (strength <= 0) return;
-    mark.dispatchEvent(new CustomEvent('footer-logo-bend', { detail: clamp(strength) }));
-  }
-
+  // Page déjà en bas : la molette ou le doigt continuent d'attirer les billes.
+  const atEnd = () => transition.scroll() >= transition.end - 40;
   window.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.deltaY <= 0 || transition.scroll() < transition.end - 2
-      || event.target.closest('.project-menu')) return;
+    if (event.ctrlKey || event.deltaY <= 0 || !atEnd() || event.target.closest('.project-menu')) return;
     const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-    bendLogo(pixels / 130);
+    pullLogo({ push: pixels * .8 });
+  }, { passive: true, signal: events.signal });
+
+  let touchY;
+  window.addEventListener('touchstart', event => {
+    touchY = event.touches[0].clientY;
+  }, { passive: true, signal: events.signal });
+  window.addEventListener('touchmove', event => {
+    const y = event.touches[0].clientY;
+    const pixels = touchY - y;
+    touchY = y;
+    if (pixels > 0 && event.touches.length === 1 && atEnd() && !event.target.closest('.project-menu')) {
+      pullLogo({ push: pixels });
+    }
   }, { passive: true, signal: events.signal });
 
   function paint({ progress, start, end }) {
     if (!portalTravel) return;
     const distance = progress * (end - start);
     const advance = clamp((distance / portalTravel - .16) / .84);
-    const entrance = clamp((advance - .64) / .34);
-    setLogoEntrance(entrance);
     const opened = advance >= 1;
     if (advance === lastAdvance) return;
     lastAdvance = advance;
@@ -136,7 +146,6 @@ export function mountFooterPortal(page) {
     events.abort();
     resize.disconnect();
     transition.kill();
-    setLogoEntrance(null);
     track.before(faq);
     home.replaceWith(footer);
     track.remove();

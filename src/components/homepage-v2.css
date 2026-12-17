@@ -304,6 +304,8 @@
 .homepage-v2 .v2-footer-frame .contact-footer-v2 > * {
   opacity: var(--footer-content-opacity, 0);
 }
+/* Le logo est déjà en place : le cercle le découvre en s'ouvrant. */
+.homepage-v2 .v2-footer-frame .contact-footer-v2 > .contact-footer-mark { opacity: 1; }
 @media (max-width: 760px) {
   .homepage-v2 .v2-footer-frame .v2-faq { padding-inline-start: 65px; }
 }
