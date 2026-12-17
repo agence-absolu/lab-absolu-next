@@ -164,7 +164,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     });
     expertiseTimeline.fromTo(statementExtras, { opacity: 1 }, { opacity: 0, duration: .29 }, .02);
     letters.forEach((letter, index) => {
-      expertiseTimeline.fromTo(letter, { yPercent: 112 }, { yPercent: 0, duration: .16, ease: 'power2.out' }, .44 + index * .008);
+      expertiseTimeline.fromTo(letter, { yPercent: 130 }, { yPercent: 0, duration: .16, ease: 'power2.out' }, .44 + index * .008);
     });
     expertiseTimeline.time(lastExpertiseProgress ?? 0);
   }
@@ -177,6 +177,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     // Au repos, aucun clip-path : rien à rogner ni à repeindre.
     if (!progress) gsap.set(tokens, { clearProps: 'clipPath' });
     const extraExit = ease(segment(progress, .02, .31));
+    // Le fond noir arrive quand le manifeste s'efface, avant le titre blanc.
+    panel.style.setProperty('--v2-panel-entry', ease(segment(progress, .34, .5)));
     statement.style.visibility = progress >= 1 ? 'hidden' : '';
     statement.inert = extraExit > .65;
 
@@ -223,7 +225,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const edgeTop = centerY - cardHeight / 2;
     const edgeBottom = centerY + cardHeight / 2;
     const photo = ease(segment(progress, .27, .73));
-    const release = 1 - ease(segment(progress, .47, .83));
+    // Les textes blancs s'effacent avant le fond noir qui les porte.
+    const release = 1 - ease(segment(progress, .36, .58));
     const pushStart = ease(segment(progress, .01, .17));
     const morphing = progress > 0 && progress < 1;
     const verticalInset = (height - cardHeight) / 2;
@@ -259,6 +262,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       item.element.style.setProperty('--v2-wave-ink', release * clear);
     }
     headline.style.setProperty('--v2-title-exit', 1 - ease(segment(progress, .18, .45)));
+    panel.style.setProperty('--v2-panel-exit', 1 - ease(segment(progress, .52, .78)));
     caption.forEach(element => { element.style.opacity = ease(segment(progress, .67, .96)); });
     title.style.opacity = ease(segment(progress, .72, .97));
   }
@@ -272,7 +276,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       distance - lengths.morphEnd - lengths.firstProjectHold);
     if (stackDistance !== lastStackDistance) paintStack(stackDistance);
     paintExpertise(distance);
-    expertise.style.visibility = revealExpertise < .44 || revealProjects >= .92 ? 'hidden' : 'visible';
+    expertise.style.visibility = revealExpertise < .34 || revealProjects >= .92 ? 'hidden' : 'visible';
     expertise.toggleAttribute('inert', revealExpertise < .86 || revealProjects > .15);
     project.style.visibility = revealProjects > 0 ? 'visible' : 'hidden';
     project.toggleAttribute('inert', revealProjects < .93);
@@ -366,6 +370,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     card.style.removeProperty('clip-path');
     card.style.removeProperty('--handoff-shade');
     image.style.removeProperty('opacity');
+    panel.style.removeProperty('--v2-panel-entry');
+    panel.style.removeProperty('--v2-panel-exit');
     headline.style.removeProperty('--v2-title-entry');
     headline.style.removeProperty('--v2-title-exit');
     for (const element of [headline]) {

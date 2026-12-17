@@ -3,14 +3,18 @@ import { asset } from '../asset';
 interface Props {
   href: string;
   variant?: 'pill' | 'tab';
+  /** Pastille posée sur un fond noir. */
+  dark?: boolean;
 }
-const { href, variant = 'pill' } = Astro.props;
+const { href, variant = 'pill', dark = false } = Astro.props;
 ---
-<a href={href} class:list={['v2-cta', 'v2-cta--' + variant]}>
+<a href={href} class:list={['v2-cta', 'v2-cta--' + variant, dark && 'v2-cta--dark']}>
   <span class="v2-cta-face">
     <span><slot /></span>
     <span class="v2-cta-icon" aria-hidden="true">
-      <img src={asset("/media/homepage-v2/case-open.svg")} alt="" width="14" height="14" />
+      {dark
+        ? <img src={asset("/media/homepage-v2/cta-arrow.svg")} alt="" width="40" height="40" />
+        : <img src={asset("/media/homepage-v2/case-open.svg")} alt="" width="14" height="14" />}
     </span>
   </span>
 </a>

@@ -514,3 +514,102 @@
     .reference-band { max-width: none; width: 100%; }
   }
 }
+
+/* « Ce que nous faisons » : bloc noir (Figma 895:88466). Les tailles suivent la
+   largeur du bloc : 1104 px sur la maquette, dont 1006 utiles. */
+.homepage-v2.logo-billes-page.immersive-page #expertises {
+  .skills-panel {
+    background: none;
+    color: #fff;
+    border-radius: 20px;
+    container-type: inline-size;
+    isolation: isolate;
+    /* Les lignes poussées par la carte projet ne sortent pas du fond noir. */
+    overflow: clip;
+    position: relative;
+
+    /* Fond à part : il apparaît et s'efface avec la scène, sans fausser les
+       mesures de la caméra (homepage-v2-camera.js). */
+    &::after {
+      background: #1e1e1e;
+      border: 1px solid #000;
+      border-radius: 20px;
+      content: '';
+      inset: 0;
+      opacity: calc(var(--v2-panel-entry, 1) * var(--v2-panel-exit, 1));
+      pointer-events: none;
+      position: absolute;
+      scale: calc(.96 + .04 * var(--v2-panel-entry, 1));
+      z-index: -1;
+    }
+  }
+  h2,
+  .skills-list details[open] summary { color: #fff; }
+  .skills-copy p,
+  .skills-list details p { color: #bebebe; }
+
+  @media (min-width: 761px) {
+    /* Du bord droit de la 1re colonne au bord gauche de la dernière. */
+    --grid-column: calc(
+      (100% - var(--grid-margin-left) - var(--grid-margin-right) - (var(--grid-columns) - 1) * var(--grid-gutter))
+      / var(--grid-columns)
+    );
+    padding-inline: calc(var(--grid-margin-left) + var(--grid-column)) calc(var(--grid-margin-right) + var(--grid-column));
+    width: 100%;
+
+    .skills-panel {
+      align-items: center;
+      gap: 48px;
+      grid-template-columns: minmax(0, 333fr) minmax(0, 625fr);
+      min-height: min(574px, 100svh - 48px);
+      padding: 48px;
+    }
+    h2 { font-size: clamp(38px, 8.65cqw, 150px); }
+    .skills-copy p { margin: 17px 0 24px; }
+    .skills-list { align-self: start; }
+    .skills-list summary { font-size: clamp(18px, 2.545cqw, 32px); }
+  }
+  @media (max-width: 1100px) {
+    .v2-cta { font-size: 13px; }
+    .v2-cta-face {
+      gap: 8px;
+      min-height: 46px;
+      padding: 5px 6px 5px 18px;
+    }
+    .v2-cta-icon,
+    .v2-cta-icon img { width: 34px; }
+  }
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .skills-panel {
+      gap: 28px;
+      grid-template-columns: 220px minmax(0, 1fr);
+      padding: 28px;
+    }
+  }
+  @media (max-width: 760px) {
+    .skills-panel { padding: 16px 18px; }
+    .skills-copy p { font-size: 14px; }
+  }
+}
+.homepage-v2 .v2-cta--dark {
+  color: #fbfbfb;
+  font: 400 16px/1.2 Poppins, sans-serif;
+
+  .v2-cta-face {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(67 67 67 / 60%);
+    color: inherit;
+    gap: 16px;
+    min-height: 56px;
+    padding: 8px 8px 8px 24px;
+    transition: background-color .18s ease;
+  }
+  .v2-cta-icon { width: 40px; }
+  &.v2-cta--pill .v2-cta-icon img { filter: none; width: 40px; }
+  &:is(:hover, :focus-visible) {
+    color: #1e1e1e;
+
+    .v2-cta-face { background: #e1e0de; }
+  }
+}
