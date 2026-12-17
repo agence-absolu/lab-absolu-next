@@ -78,14 +78,13 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     y: gsap.quickSetter(element, 'y', 'px'),
     dx: 0, dy: 0,
   }));
-  // homepage-v2 : ces éléments ne bougent pas, ils ondulent (surcouche WebGL).
+  // homepage-v2 : seuls la carte et son onglet ondulent (surcouche WebGL). Le
+  // reste (coordonnées, intro, bouton de contact, métiers) ne bouge pas
+  // jusqu'à ce que le cercle le recouvre.
   const heroWave = homepageV2 ? mountHeroWave({
     hero,
-    // Chacun est remplacé par sa capture quand l'onde l'atteint. Le « + » des
-    // coordonnées dépasse de leur boîte.
-    elements: [
-      ...hero.querySelectorAll('.v2-intro > *, .hero-services > li, .featured > .v2-cta, .featured > .magnet'),
-    ].map(element => ({ element })).concat({ element: hero.querySelector('.coordinates'), bleed: 28 }),
+    // Chacun est remplacé par sa capture quand l'onde l'atteint.
+    elements: [...hero.querySelectorAll('.featured > .v2-cta, .featured > .magnet')],
     origin: () => portalGeometry(),
   }) : undefined;
   let origin;

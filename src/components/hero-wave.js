@@ -2,7 +2,7 @@ import { getFontEmbedCSS, toCanvas } from 'html-to-image';
 import { portalWave } from './portal-wave';
 
 // Surcouche WebGL du hero de homepage-v2 : pendant l'ouverture du cercle, les
-// éléments autour du logo (le rail est hors du hero) sont remplacés par une
+// éléments choisis par immersive.js sont remplacés par une
 // capture du hero, affichée dans un canvas où un shader les fait onduler au
 // passage du front. Chaque élément n'est remplacé qu'au moment où l'onde
 // l'atteint : d'ici là, c'est le vrai, survol et clic compris.
@@ -38,8 +38,8 @@ void main() {
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
 }`;
 
-// Même surface en relief que les billes du logo : un creux puis une crête
-// précèdent le cercle. La hauteur décale verticalement et les creux
+// Surface en relief, au même rythme que les billes du logo (restées à plat) :
+// un creux puis une crête précèdent le cercle. La hauteur décale verticalement et les creux
 // s'estompent dans le fond. Les éléments ne sont pas aspirés : l'onde
 // s'aplatit simplement avant le contact.
 // Le point affiché en p vient de q = p + hauteur(q), résolu par itérations
@@ -80,8 +80,9 @@ void main() {
   gl_FragColor = texture2D(u_texture, uv) * (1.0 + min(level, 0.0) * 0.3);
 }`;
 
-// « elements » : { element, bleed }, bleed étant la marge (px) à reprendre autour
-// de la boîte pour ce qui en déborde.
+// Marge (px) autour de chaque boîte, pour ne pas rogner ses bords.
+const BLEED = 1;
+
 export function mountHeroWave({ hero, elements, origin }) {
   const canvas = document.createElement('canvas');
   canvas.className = 'hero-wave';
@@ -104,7 +105,7 @@ export function mountHeroWave({ hero, elements, origin }) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const items = elements.map(({ element, bleed = 1 }) => ({ element, bleed, box: null, contact: Infinity, hidden: false }));
+  const items = elements.map(element => ({ element, box: null, contact: Infinity, hidden: false }));
   let shot = null;
   let texture = null;
   let fontEmbedCSS;
@@ -134,10 +135,10 @@ export function mountHeroWave({ hero, elements, origin }) {
         item.contact = Infinity;
         continue;
       }
-      const left = Math.min(...rects.map(rect => rect.left)) - area.left - item.bleed;
-      const top = Math.min(...rects.map(rect => rect.top)) - area.top - item.bleed;
-      const right = Math.max(...rects.map(rect => rect.right)) - area.left + item.bleed;
-      const bottom = Math.max(...rects.map(rect => rect.bottom)) - area.top + item.bleed;
+      const left = Math.min(...rects.map(rect => rect.left)) - area.left - BLEED;
+      const top = Math.min(...rects.map(rect => rect.top)) - area.top - BLEED;
+      const right = Math.max(...rects.map(rect => rect.right)) - area.left + BLEED;
+      const bottom = Math.max(...rects.map(rect => rect.bottom)) - area.top + BLEED;
       item.box = [left, top, right, bottom];
       item.contact = Math.hypot(
         Math.max(left - center.x, 0, center.x - right),
