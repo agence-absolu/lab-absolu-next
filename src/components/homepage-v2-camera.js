@@ -11,6 +11,8 @@ const segment = (progress, start, end) => clamp((progress - start) / (end - star
 // Part du trajet « expertises → projets » où la carte a fini de grandir. Elle
 // recouvre alors le bloc noir ; le titre des projets peut sortir de derrière.
 const CARD_GROWN = .7;
+// Le point bleu se pose à côté de « Ce que nous faisons ».
+const DOT_DOCKED = .74;
 // « Nos projets » sort juste après, pour avoir le temps de rentrer au retour
 // avant que la carte ne rétrécisse.
 const TITLE_OUT = .72;
@@ -83,9 +85,12 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const reading = gsap.utils.clamp(520, 1180, height * 1.12);
     const hold = gsap.utils.clamp(220, 390, height * .38);
     const expertiseReveal = gsap.utils.clamp(330, 650, height * (compact ? .63 : .76));
-    const expertiseHold = compact
-      ? gsap.utils.clamp(260, 440, height * .49)
-      : gsap.utils.clamp(490, 740, height * .67);
+    // Pause entre l'arrivée du point et son départ vers la carte, moins ce que la
+    // fin de l'entrée du bloc noir en occupe déjà.
+    const dotRest = compact
+      ? gsap.utils.clamp(170, 290, height * .33)
+      : gsap.utils.clamp(290, 455, height * .43);
+    const expertiseHold = dotRest - expertiseReveal * (1 - DOT_DOCKED);
     const projectReveal = compact
       ? gsap.utils.clamp(360, 640, height * .73)
       : gsap.utils.clamp(660, 1040, height * .98);
@@ -213,10 +218,10 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
       row.style.setProperty('--v2-row-rise', (1 - entrance) * 10 + 'px');
     });
 
-    const docked = progress >= .74;
+    const docked = progress >= DOT_DOCKED;
     expertiseDot.style.visibility = docked ? '' : 'hidden';
     readingDot.style.opacity = docked ? '0' : '';
-    dotProgress = docked ? 0 : ease(segment(progress, .44, .74));
+    dotProgress = docked ? 0 : ease(segment(progress, .44, DOT_DOCKED));
     const scale = blend(1, dotTarget.scale, dotProgress);
     setDotScaleX(scale);
     setDotScaleY(scale);
