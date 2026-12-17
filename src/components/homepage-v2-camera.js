@@ -7,6 +7,8 @@ import { tallestAccordion } from './tallest-accordion';
 const clamp = gsap.utils.clamp(0, 1);
 const blend = gsap.utils.interpolate;
 const ease = gsap.parseEase('power2.inOut');
+// Trajet du point bleu : départ souple, puis long freinage jusqu'à sa place.
+const settle = progress => 1 - (1 - progress ** 1.5) ** 4;
 const segment = (progress, start, end) => clamp((progress - start) / (end - start));
 // Part du trajet « expertises → projets » où la carte a fini de grandir. Elle
 // recouvre alors le bloc noir ; le titre des projets peut sortir de derrière.
@@ -39,7 +41,8 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   const headline = expertise.querySelector('#skills-title');
   const letters = splitTitle(headline).chars;
   const rows = [...expertise.querySelectorAll('.skills-list details')];
-  const tokens = splitTitle(statement.querySelector('.statement-text')).words;
+  const statementText = statement.querySelector('.statement-text');
+  const tokens = splitTitle(statementText).words;
   const statementExtras = [...statement.children].filter(element =>
     element !== readingDot && !element.matches('.statement-text'),
   );
@@ -139,12 +142,13 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     lastStackDistance = undefined;
     const frameBox = frame.getBoundingClientRect();
     const origin = expertiseDot.getBoundingClientRect();
-    // Arrivée du point de lecture (9 px), dans le repère de ses x et y.
+    // Arrivée du point de lecture, dans le repère de ses x et y.
     const source = statement.getBoundingClientRect();
+    const size = sizeDot();
     dotTarget = {
-      x: origin.left + origin.width / 2 - source.left - 4.5,
-      y: origin.top + origin.height / 2 - source.top - 4.5,
-      scale: origin.width / 9,
+      x: origin.left + origin.width / 2 - source.left - size / 2,
+      y: origin.top + origin.height / 2 - source.top - size / 2,
+      scale: origin.width / size,
     };
     const destination = cardTrack.getBoundingClientRect();
     const width = card.offsetWidth;
@@ -221,7 +225,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     const docked = progress >= DOT_DOCKED;
     expertiseDot.style.visibility = docked ? '' : 'hidden';
     readingDot.style.opacity = docked ? '0' : '';
-    dotProgress = docked ? 0 : ease(segment(progress, .44, DOT_DOCKED));
+    dotProgress = docked ? 0 : settle(segment(progress, .44, DOT_DOCKED));
     const scale = blend(1, dotTarget.scale, dotProgress);
     setDotScaleX(scale);
     setDotScaleY(scale);
@@ -231,6 +235,13 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
   // La lecture suit le défilement avec du retard : le point peut quitter le
   // manifeste avant d'en avoir atteint la fin. Le trajet part donc de sa position
   // du moment, et immersive.js le recalcule dès qu'elle change.
+  function sizeDot() {
+    // Taille d'un point final dans le corps du manifeste.
+    const size = Math.max(5, parseFloat(getComputedStyle(statementText).fontSize) * .165);
+    readingDot.style.width = readingDot.style.height = size + 'px';
+    return size;
+  }
+
   function paintDot() {
     if (!dotProgress) {
       readingDot.style.removeProperty('translate');
@@ -398,7 +409,7 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     expertise.inert = false;
     punctuation.classList.remove('is-morphing');
     expertiseDot.remove();
-    readingDot.style.removeProperty('translate');
+    for (const prop of ['translate', 'width', 'height']) readingDot.style.removeProperty(prop);
     gsap.set(statementExtras, { clearProps: 'opacity' });
     for (const element of [...statementExtras, statement, expertise, title, card, ...caption, readingDot]) {
       element.style.removeProperty('opacity');
@@ -429,6 +440,6 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
     setDotScaleY(1);
   }
 
-  return { track, readingDistance: () => lengths.reading, paintDot, init, destroy };
+  return { track, readingDistance: () => lengths.reading, paintDot, sizeDot, init, destroy };
 }
 

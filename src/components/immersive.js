@@ -173,43 +173,88 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   const setReadingX = gsap.quickSetter(readingDot, 'x', 'px');
   const setReadingY = gsap.quickSetter(readingDot, 'y', 'px');
   let readingPositions = [];
-  let readingPath = [];
   let readingLength = 0;
   let revealTimeline;
+  // homepage-v2 : le point tient lieu de point final, posé sur la ligne de base.
+  // Une lettre n'apparaît qu'une fois dépassée. En bout de ligne, il glisse par
+  // l'interligne jusqu'au début de la suivante et les lettres l'attendent.
+  // Longueur du fondu d'une lettre, en pixels parcourus par le point.
+  const LETTER_FADE = 26;
+
+  function locateLetters() {
+    const frame = statement.getBoundingClientRect();
+    const size = camera.sizeDot();
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0';
+    tokens[0].append(probe);
+    const baseline = probe.getBoundingClientRect().bottom - tokens[0].getBoundingClientRect().top;
+    probe.remove();
+    const letters = tokens.flatMap((token, index) => {
+      // Décalage de sortie du manifeste (homepage-v2-camera.js), à ignorer ici.
+      const { transform } = getComputedStyle(token);
+      const shift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+      const y = token.getBoundingClientRect().top - shift - frame.top + baseline - size;
+      return tokenChars[index].map(char => {
+        const { left, right } = char.getBoundingClientRect();
+        return { left: left - frame.left, right: right - frame.left, y };
+      });
+    });
+    const mark = statement.querySelector('.statement-punctuation').getBoundingClientRect();
+    const gap = mark.left - frame.left + mark.width / 2 - size / 2 - letters.at(-1).right;
+
+    let distance = 0;
+    const reveals = [];
+    readingPositions = [{ at: 0, x: letters[0].left, y: letters[0].y }];
+    for (const { left, right, y } of letters) {
+      const previous = readingPositions.at(-1);
+      if (Math.abs(y - previous.y) > 5) {
+        distance += Math.max(60, Math.abs(previous.x - left) * .5 + y - previous.y);
+        readingPositions.push({ at: distance, x: left, y, breaks: true });
+      }
+      distance += Math.max(1, right + gap - readingPositions.at(-1).x);
+      readingPositions.push({ at: distance, x: right + gap, y });
+      reveals.push(distance);
+    }
+    readingLength = reveals.at(-1) + LETTER_FADE;
+    revealTimeline?.kill();
+    revealTimeline = gsap.timeline({ paused: true });
+    tokenChars.flat().forEach((char, index) => {
+      revealTimeline.fromTo(char, { opacity: 0 }, {
+        opacity: 1, ease: 'none', duration: LETTER_FADE / readingLength,
+      }, reveals[index] / readingLength);
+    });
+  }
+
+  function paintReadingDot() {
+    const distance = reading.progress * readingLength;
+    const next = readingPositions.findIndex(stop => stop.at > distance);
+    const there = readingPositions.at(next);
+    const here = next > 0 ? readingPositions[next - 1] : there;
+    const fraction = there === here ? 1 : (distance - here.at) / (there.at - here.at);
+    const smooth = value => value * value * (3 - 2 * value);
+    const part = (from, to) => smooth(gsap.utils.clamp(0, 1, (fraction - from) / (to - from)));
+    setReadingX(gsap.utils.interpolate(here.x, there.x, there.breaks ? part(.12, .9) : fraction));
+    // Passage à la ligne : descente dans l'interligne, puis sur la ligne de base.
+    setReadingY(gsap.utils.interpolate(here.y, there.y,
+      there.breaks ? (part(0, .3) + part(.72, 1)) / 2 : fraction));
+    camera.paintDot();
+  }
+
   function locateWords() {
+    if (camera) {
+      locateLetters();
+      return;
+    }
     const frame = statement.getBoundingClientRect();
     // Le point part juste avant le premier mot pour le balayer lui aussi, puis
     // s'arrête après chaque mot.
     const first = tokens[0].getBoundingClientRect();
     const start = { x: first.left - frame.left - 14, y: first.top - frame.top + first.height * .72 };
     readingPositions = [start, ...tokens.map(token => {
-      const punctuation = camera && token.querySelector('.statement-punctuation');
-      if (punctuation) {
-        const mark = punctuation.getBoundingClientRect();
-        return {
-          x: mark.left - frame.left + mark.width / 2 - 4.5,
-          y: mark.top - frame.top + mark.height * .72,
-        };
-      }
       const bounds = token.getBoundingClientRect();
       return { x: bounds.right - frame.left + 5, y: bounds.top - frame.top + bounds.height * .72 };
     })];
-    if (camera) locateReadingPath();
     buildReveal();
-  }
-
-  function locateReadingPath() {
-    readingLength = 0;
-    readingPath = readingPositions.slice(1).map((there, index) => {
-      const here = readingPositions[index];
-      const width = Math.abs(there.x - here.x);
-      const height = Math.abs(there.y - here.y);
-      const wraps = height > 5;
-      const length = wraps ? Math.max(48, width * .42 + height) : Math.max(10, width);
-      const from = readingLength;
-      readingLength += length;
-      return { from, length, wraps };
-    });
   }
 
   // Apparition caractère par caractère, dans l'unité de reading.progress :
@@ -218,55 +263,30 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   function buildReveal() {
     revealTimeline?.kill();
     revealTimeline = gsap.timeline({ paused: true });
-    const last = readingPositions.length - 1;
-    // Avancée de reading.progress à l'arrivée du point sur l'arrêt « index ».
-    const arrival = index => {
-      if (index >= last) return 1;
-      if (!camera || !readingPath.length) return index / last;
-      const part = readingPath[index - 1];
-      return part ? (part.from + part.length) / readingLength : 0;
-    };
+    const span = 1 / (readingPositions.length - 1);
     tokenChars.forEach((chars, index) => {
-      const start = arrival(index);
-      const span = arrival(index + 1) - start;
-      const each = span * .5;
       revealTimeline.fromTo(chars, { opacity: 0 }, {
-        opacity: 1, ease: 'none', duration: each,
-        stagger: { amount: span - each },
-      }, start);
+        opacity: 1, ease: 'none', duration: span * .5,
+        stagger: { amount: span * .5 },
+      }, index * span);
     });
   }
 
   function revealWords() {
-    const complete = reading.progress >= 1;
+    if (!readingPositions.length) return;
     // Les intitulés du menu s'effacent avec l'arrivée du manifeste.
     if (homepageV2) page.toggleAttribute('data-rail-compact', reading.progress > .01);
-    readingScene.classList.toggle('reading-complete', camera ? complete : reading.progress > .9);
-    const position = reading.progress * (readingPositions.length - 1);
-    let index = Math.floor(position);
-    let fraction = position - index;
-    let wraps = false;
-    if (camera && !complete && readingPath.length) {
-      const distance = reading.progress * readingLength;
-      index = readingPath.findIndex(part => distance < part.from + part.length);
-      if (index === -1) index = readingPath.length - 1;
-      const part = readingPath[index];
-      fraction = gsap.utils.clamp(0, 1, (distance - part.from) / part.length);
-      wraps = part.wraps;
+    readingScene.classList.toggle('reading-complete', reading.progress >= (camera ? 1 : .9));
+    if (camera) {
+      paintReadingDot();
+    } else {
+      const position = reading.progress * (readingPositions.length - 1);
+      const index = Math.floor(position);
+      const here = readingPositions[index];
+      const there = readingPositions[index + 1] ?? here;
+      setReadingX(gsap.utils.interpolate(here.x, there.x, position - index));
+      setReadingY(gsap.utils.interpolate(here.y, there.y, position - index));
     }
-    const here = readingPositions[index];
-    const there = readingPositions[index + 1] ?? here;
-    if (!here) return;
-    const smooth = value => value * value * (3 - 2 * value);
-    const horizontal = wraps ? smooth(fraction) : fraction;
-    // Cross the interline before settling on the next word's baseline.
-    const vertical = wraps
-      ? (smooth(gsap.utils.clamp(0, 1, fraction / .45))
-        + smooth(gsap.utils.clamp(0, 1, (fraction - .55) / .45))) / 2
-      : fraction;
-    setReadingX(gsap.utils.interpolate(here.x, there.x, horizontal));
-    setReadingY(gsap.utils.interpolate(here.y, there.y, vertical));
-    camera?.paintDot();
     revealTimeline.time(reading.progress);
   }
   locateWords();
