@@ -119,6 +119,18 @@ export function mountHeroWave({ hero, elements, origin }) {
   let destroyed = false;
   const anyHidden = () => items.some(item => item.hidden);
 
+  // Place de chaque élément dans le hero, transformations (survol) exclues.
+  function layout() {
+    return items.map(({ element }) => {
+      let [x, y] = [0, 0];
+      for (let node = element; node && node !== hero; node = node.offsetParent) {
+        x += node.offsetLeft;
+        y += node.offsetTop;
+      }
+      return [x, y, element.offsetWidth, element.offsetHeight].join();
+    }).join(' ');
+  }
+
   function measure() {
     const area = hero.getBoundingClientRect();
     size = { width: area.width, height: area.height };
@@ -160,6 +172,7 @@ export function mountHeroWave({ hero, elements, origin }) {
     if (kept.length && (shot?.area.width !== width || shot.area.height !== height)) return;
     capturing = true;
     requested = false;
+    const placed = layout();
     try {
       const pixelRatio = Math.min(devicePixelRatio || 1, 2);
       fontEmbedCSS ??= await getFontEmbedCSS(hero);
@@ -182,7 +195,7 @@ export function mountHeroWave({ hero, elements, origin }) {
         const h = Math.min(next.height, bottom) - top;
         if (w > 0 && h > 0) context.drawImage(shot.canvas, left, top, w, h, left, top, w, h);
       }
-      shot = { canvas: next, area: { width, height } };
+      shot = { canvas: next, area: { width, height }, placed };
       gl.deleteTexture(texture);
       texture = upload(gl, next);
       stale = false;
@@ -262,7 +275,15 @@ export function mountHeroWave({ hero, elements, origin }) {
       swap(-Infinity);
       return;
     }
-    swap(radius + portalWave(radius, center.ratio).reach);
+    const limit = radius + portalWave(radius, center.ratio).reach;
+    // Au premier contact, un élément a bougé depuis la capture sans que le hero
+    // change de taille : le remplacer le ferait sauter à son ancienne place. Il
+    // reste affiché tel quel jusqu'à la nouvelle capture.
+    if (!anyHidden() && items.some(item => item.contact < limit) && layout() !== shot.placed) {
+      if (!capturing) refreshCapture(0);
+      return;
+    }
+    swap(limit);
     if (anyHidden()) render();
   }
 

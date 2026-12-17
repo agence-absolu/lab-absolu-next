@@ -102,13 +102,25 @@
   .homepage-v2.logo-billes-page .skills h2 { font-size: clamp(34px, 11vw, 42px); }
 }
 .homepage-v2.immersive-page #references { padding-block: clamp(8px, 2vw, 32px) clamp(36px, 6vw, 84px); }
+/* Le hero reste fixe un écran de plus : le cercle suit le scroll avec une seconde
+   de retard, et un hero plus haut que l'écran se décrochait avant la fin de
+   l'ouverture. La suite remonte d'autant, sa position ne change donc pas. */
+.homepage-v2.immersive-page.is-immersive {
+  --v2-hero-hold: 100svh;
+
+  &.logo-billes-page .hero-sequence::after {
+    height: calc(clamp(210px, 46svh, 490px) + var(--v2-hero-hold));
+  }
+  /* Écran trop bas pour la caméra : le manifeste suit directement le hero. */
+  .hero-sequence ~ .statement-sequence { margin-top: calc(-100svh - var(--v2-hero-hold)); }
+}
 .homepage-v2.immersive-page.is-immersive .v2-camera-track {
   position: relative;
   z-index: 2;
   /* Remonte la scène d'une part de la course du cercle (hauteur de
      .hero-sequence::after, immersive.css) : la lecture du manifeste démarre
      avant la fin de l'ouverture. Part réglée par readingLead (immersive.js). */
-  margin-top: calc(-100svh - clamp(210px, 46svh, 490px) * var(--v2-reading-lead, 0));
+  margin-top: calc(-100svh - var(--v2-hero-hold) - clamp(210px, 46svh, 490px) * var(--v2-reading-lead, 0));
   pointer-events: none;
 }
 .homepage-v2 .v2-camera-track::after {
@@ -480,6 +492,17 @@
     width: calc((100% + var(--grid-gutter)) / var(--grid-columns) * var(--grid-span) - var(--grid-gutter));
   }
   .homepage-v2.logo-billes-page .hero-services { left: var(--grid-margin-left); }
+  /* Carte projet : les 5 dernières colonnes, donc 6 colonnes sautées. */
+  .homepage-v2.logo-billes-page .hero .featured {
+    --grid-skip: 6;
+    left: calc(
+      var(--grid-margin-left)
+      + (100% - var(--grid-margin-left) - var(--grid-margin-right) + var(--grid-gutter))
+      / var(--grid-columns) * var(--grid-skip)
+    );
+    right: var(--grid-margin-right);
+    width: auto;
+  }
   .homepage-v2.logo-billes-page.immersive-page .statement {
     padding-inline: var(--grid-margin-left) var(--grid-margin-right);
   }

@@ -148,7 +148,9 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
   }
   const portal = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: sequence, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true, onRefresh: measureWave },
+    // homepage-v2 : la séquence est rallongée d'un écran (--v2-hero-hold) pour que
+    // le hero reste fixe derrière le cercle. L'ouverture, elle, finit au même point.
+    scrollTrigger: { trigger: sequence, start: 'top top', end: homepageV2 ? 'bottom 200%' : 'bottom bottom', scrub: 1, invalidateOnRefresh: true, onRefresh: measureWave },
     onUpdate: () => followPortal(portal.progress()),
   });
   portal
