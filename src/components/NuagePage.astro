@@ -111,7 +111,7 @@ const connections: Record<string, string> = {
 
     <section class="skills shell" id="expertises" aria-labelledby="skills-title">
       <div class="skills-panel">
-        <div class="skills-copy"><h2 id="skills-title">Ce que nous<br />faisons<span class={homepageV2 ? "expertises-point" : undefined}>.</span></h2><p>Des expertises qui avancent ensemble.</p>{homepageV2 ? <HomepageCta href={contact} dark>Parlons de votre projet</HomepageCta> : <a class={billes ? "circle-cta" : "text-link"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src={asset("/media/hero-figma/hero-arrow.svg")} alt="" width="24" height="24" /> : "↗"}</span>}Parlons de votre projet{!billes && <span aria-hidden="true">↗</span>}</a>}</div>
+        <div class="skills-copy"><h2 id="skills-title">Ce que nous<br />faisons<span class={homepageV2 ? "expertises-point" : undefined}>.</span></h2><p>Des expertises qui avancent ensemble.</p>{homepageV2 ? <HomepageCta href={contact} tone="dark">Parlons de votre projet</HomepageCta> : <a class={billes ? "circle-cta" : "text-link"} href={contact}>{billes && <span aria-hidden="true">{immersive ? <img src={asset("/media/hero-figma/hero-arrow.svg")} alt="" width="24" height="24" /> : "↗"}</span>}Parlons de votre projet{!billes && <span aria-hidden="true">↗</span>}</a>}</div>
         <div class="skills-list">
           {expertise.map(({ id, name, description }, index) => (
             <details id={id} name="absolu-expertise" open={index === 0}>

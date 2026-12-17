@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { jumpToHomepagePosition } from './homepage-v2-scroll';
 import { splitTitle } from './split-titles';
+import { tallestAccordion } from './tallest-accordion';
 
 const clamp = gsap.utils.clamp(0, 1);
 const blend = gsap.utils.interpolate;
@@ -104,27 +105,13 @@ export function mountFixedCamera({ readingScene, statement, readingDot, expertis
 
   measureLength();
 
-  // Hauteur du bloc noir avec l'accordéon le plus long ouvert : un seul l'est à
-  // la fois, le bloc ne change donc plus de taille quand on passe de l'un à l'autre.
-  function tallestPanel() {
-    const opened = rows.find(row => row.open);
-    frame.style.setProperty('--v2-panel-height', '0px');
-    let tallest = 0;
-    for (const row of rows) {
-      row.open = true;
-      tallest = Math.max(tallest, Math.ceil(panel.getBoundingClientRect().height));
-    }
-    if (opened) opened.open = true;
-    else for (const row of rows) row.open = false;
-    return tallest;
-  }
-
   // Le bloc noir et la carte projet occupent le même rectangle, assez bas pour
   // laisser la place au titre des projets. Si l'écran est trop court, la carte
   // perd la hauteur qui manque et le bloc noir s'efface derrière elle.
   function layoutScene() {
     const height = frame.clientHeight;
-    const panelHeight = tallestPanel();
+    frame.style.setProperty('--v2-panel-height', '0px');
+    const panelHeight = tallestAccordion(panel, rows);
     const head = title.offsetHeight;
     const cardTop = Math.round(Math.max((height - panelHeight) / 2, head + 16));
     // 44 px sous la carte : les tranches des projets empilés (--stack-step).

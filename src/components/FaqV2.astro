@@ -1,0 +1,44 @@
+---
+import HomepageCta from './HomepageCta.astro';
+import { contact } from '../content';
+
+const questions = [
+  {
+    question: 'Comment concilier inspiration et réservation sur un site touristique ?',
+    answer: 'Aux Arcs, le panorama donne un aperçu de la destination. Le choix de la saison et la recherche d’hébergement se trouvent sur le même écran, pour passer du paysage aux dates du séjour.',
+  },
+  {
+    question: 'Comment adapter les parcours à l’hiver et à l’été ?',
+    answer: 'Conserver les mêmes repères de navigation et proposer un choix de saison dès l’accueil permet de changer les activités présentées sans obliger le visiteur à réapprendre le site.',
+  },
+  {
+    question: 'Quels services proposer aux visiteurs une fois sur place ?',
+    answer: 'Une carte pour se repérer, les conditions météo et les horaires d’ouverture répondent aux premières questions du jour. Sur mobile, des raccourcis évitent de parcourir tout le menu.',
+  },
+  {
+    question: 'Comment intégrer la météo et les données en temps réel ?',
+    answer: 'La vue en direct des Arcs rassemble les webcams, la météo et les ouvertures. Pour chaque flux, il faut aussi prévoir ce que voit le visiteur si la donnée devient indisponible.',
+  },
+  {
+    question: 'Comment préserver la vitesse du site avec de grandes photos ?',
+    answer: 'On peut adapter la taille des images à l’écran, charger le visuel principal en priorité et différer les médias plus bas dans la page. Le résultat se vérifie sur mobile en conditions réelles.',
+  },
+  {
+    question: 'Comment mesurer les demandes de réservation après la refonte ?',
+    answer: 'On peut suivre les recherches de disponibilité et les passages vers la réservation. Pour évaluer une évolution, il faut comparer des périodes touristiques équivalentes.',
+  },
+];
+---
+<section class="v2-faq skills shell" aria-labelledby="faq-title">
+  <div class="skills-panel">
+    <div class="v2-faq-copy">
+      <h2 id="faq-title" aria-label="Encore des questions&nbsp;?"><span>Encore</span><em>des questions&nbsp;<span class="v2-faq-mark">?<span class="v2-faq-point" aria-hidden="true"></span></span></em></h2>
+      <HomepageCta href={contact} tone="light">Parlons de votre projet</HomepageCta>
+    </div>
+    <div class="skills-list">
+      {questions.map(({ question, answer }) => (
+        <details name="absolu-faq"><summary>{question}<span aria-hidden="true"></span></summary><p>{answer}</p></details>
+      ))}
+    </div>
+  </div>
+</section>

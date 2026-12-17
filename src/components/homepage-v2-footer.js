@@ -1,11 +1,14 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { jumpToHomepagePosition } from './homepage-v2-scroll';
+import { tallestAccordion } from './tallest-accordion';
 
 export function mountFooterPortal(page) {
   const faq = page.querySelector('.v2-faq');
   const footer = page.querySelector('.contact-footer-v2');
   const mark = footer.querySelector('.contact-footer-mark');
+  const panel = faq.querySelector('.skills-panel');
+  const questions = [...panel.querySelectorAll('details')];
   const point = faq.querySelector('.v2-faq-point');
   const rail = page.querySelector('.rail');
   const track = document.createElement('div');
@@ -72,8 +75,8 @@ export function mountFooterPortal(page) {
     const opened = advance >= 1;
     if (advance === lastAdvance) return;
     lastAdvance = advance;
-    const { x, y, maxRadius, railDistance } = geometry;
-    const radius = gsap.utils.interpolate(5, maxRadius + 5, ease(advance));
+    const { x, y, dot, maxRadius, railDistance } = geometry;
+    const radius = gsap.utils.interpolate(dot, maxRadius + 5, ease(advance));
     footer.style.clipPath = advance > 0 && !opened ? 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' : '';
     footer.style.visibility = advance > 0 ? 'visible' : 'hidden';
     footer.style.setProperty('--footer-content-opacity', ease(clamp((advance - .39) / .54)));
@@ -86,11 +89,13 @@ export function mountFooterPortal(page) {
   }
 
   function measurePortal() {
+    panel.style.setProperty('--v2-faq-height', '0px');
+    panel.style.setProperty('--v2-faq-height', tallestAccordion(panel, questions) + 'px');
     const frameBox = frame.getBoundingClientRect();
     const pointBox = point.getBoundingClientRect();
     const railBox = rail.getBoundingClientRect();
     const x = pointBox.left + pointBox.width / 2 - frameBox.left;
-    const y = pointBox.bottom - pointBox.height * .25 - frameBox.top;
+    const y = pointBox.top + pointBox.height / 2 - frameBox.top;
     const maxRadius = Math.hypot(
       Math.max(Math.abs(x), Math.abs(frameBox.width - x)),
       Math.max(Math.abs(y), Math.abs(frameBox.height - y)),
@@ -99,7 +104,7 @@ export function mountFooterPortal(page) {
       railBox.left + railBox.width / 2 - frameBox.left - x,
       railBox.top + railBox.height / 2 - y,
     );
-    geometry = { x, y, maxRadius, railDistance };
+    geometry = { x, y, dot: pointBox.width / 2, maxRadius, railDistance };
     lastAdvance = undefined;
   }
 
@@ -107,7 +112,7 @@ export function mountFooterPortal(page) {
     measurePortal();
     paint(transition);
   });
-  resize.observe(faq.querySelector(".skills-panel"));
+  resize.observe(panel);
 
   function goToFooter() {
     if (location.hash === '#contact') jumpToHomepagePosition(transition.start + portalTravel);
@@ -129,6 +134,7 @@ export function mountFooterPortal(page) {
     track.remove();
     for (const prop of ['clip-path', 'visibility', '--footer-content-opacity']) footer.style.removeProperty(prop);
     for (const attr of ['data-revealed', 'data-rail-dark']) footer.removeAttribute(attr);
+    panel.style.removeProperty('--v2-faq-height');
     faq.style.removeProperty('opacity');
     faq.style.removeProperty('visibility');
     faq.inert = false;

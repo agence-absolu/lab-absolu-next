@@ -51,7 +51,6 @@
   .homepage-v2 .is-looping:hover .band-track { animation-play-state: paused; }
 }
 @keyframes absolu-client-loop { to { transform: translateX(-50%); } }
-.homepage-v2 .v2-faq summary { font-size: clamp(16px, 2vw, 24px); }
 @media (max-width: 760px) {
   .homepage-v2 .hero .featured { margin-top: 65px; }
   .homepage-v2.immersive-page .rail .legal { font-size: 7px; white-space: normal; text-align: center; }
@@ -154,6 +153,7 @@
 .homepage-v2 .v2-camera-frame > #expertises {
   align-content: start;
   display: grid;
+  grid-auto-rows: max-content;
   overflow-y: auto;
   padding-block: var(--v2-panel-top, 24px) 12px;
 }
@@ -244,12 +244,8 @@
 .homepage-v2 .v2-footer-frame .contact-footer-v2 > * {
   opacity: var(--footer-content-opacity, 0);
 }
-.homepage-v2 .v2-footer-frame .v2-faq-point { color: #1e1e1e; }
 @media (max-width: 760px) {
   .homepage-v2 .v2-footer-frame .v2-faq { padding-inline-start: 65px; }
-  .homepage-v2 .v2-footer-frame .v2-faq .skills-panel { gap: 18px; padding: 14px; }
-  .homepage-v2 .v2-footer-frame .v2-faq h2 { font-size: clamp(32px, 9.5vw, 58px); }
-  .homepage-v2 .v2-footer-frame .v2-faq summary { padding-block: 10px; }
 }
 .homepage-v2 {
   --v2-project-gap: 12px;
@@ -513,7 +509,7 @@
 
 /* Du bord droit de la 1re colonne au bord gauche de la dernière. */
 @media (min-width: 761px) {
-  .homepage-v2.logo-billes-page.immersive-page :is(#expertises, .v2-camera-project) {
+  .homepage-v2.logo-billes-page.immersive-page :is(#expertises, .v2-camera-project, .v2-faq) {
     --grid-column: calc(
       (100% - var(--grid-margin-left) - var(--grid-margin-right) - (var(--grid-columns) - 1) * var(--grid-gutter))
       / var(--grid-columns)
@@ -592,19 +588,17 @@
     .skills-copy p { font-size: 14px; }
   }
 }
-.homepage-v2 .v2-cta--dark {
-  color: #fbfbfb;
+.homepage-v2 .v2-cta--large {
   font: 400 16px/1.2 Poppins, sans-serif;
 
   .v2-cta-face {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: rgb(67 67 67 / 60%);
     color: inherit;
     gap: 16px;
     min-height: 56px;
     padding: 8px 8px 8px 24px;
-    transition: background-color .18s ease;
+    transition: background-color .18s ease, transform .24s cubic-bezier(.22, .72, .24, 1);
   }
   .v2-cta-icon { width: 40px; }
   &.v2-cta--pill .v2-cta-icon img { filter: none; width: 40px; }
@@ -612,5 +606,145 @@
     color: #1e1e1e;
 
     .v2-cta-face { background: #e1e0de; }
+  }
+}
+.homepage-v2 .v2-cta--dark {
+  color: #fbfbfb;
+
+  .v2-cta-face { background: rgb(67 67 67 / 60%); }
+}
+.homepage-v2 .v2-cta--light {
+  color: #1e1e1e;
+
+  .v2-cta-face { background: linear-gradient(rgb(188 188 188 / 20%) 0 0), rgb(250 248 245 / 60%); }
+  /* La flèche foncée passe en blanc sur la pastille bleue du survol. */
+  &.v2-cta--pill:is(:hover, :focus-visible) .v2-cta-icon img { filter: brightness(0) invert(1); }
+}
+
+/* « Encore des questions ? » (Figma 959:4612) : titre à gauche, questions sur
+   les colonnes 6 à 10, sans cadre. */
+.homepage-v2.logo-billes-page.immersive-page .v2-faq {
+  padding-block: 64px;
+
+  .skills-panel {
+    align-content: start;
+    align-items: start;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    gap: 24px;
+    min-height: var(--v2-faq-height, 0px);
+    padding: 0;
+  }
+  h2 {
+    color: #1e1e1e;
+    font-size: 36px;
+    letter-spacing: -.05em;
+    line-height: 1;
+    white-space: nowrap;
+
+    > * { display: block; }
+    em {
+      font: italic 400 1.25em/1 'Instrument Serif', serif;
+      letter-spacing: -.02em;
+    }
+  }
+  .v2-faq-mark {
+    display: inline-block;
+    position: relative;
+  }
+  /* Posé sur le point du « ? » (contour du glyphe) : le pied de page s'ouvre
+     depuis lui, homepage-v2-footer.js. */
+  .v2-faq-point {
+    aspect-ratio: 1;
+    bottom: .152em;
+    left: .048em;
+    position: absolute;
+    width: .104em;
+  }
+  .v2-cta { margin-top: 16px; }
+  .skills-list {
+    border-top: 0;
+
+    details { border-color: #929292; }
+    summary {
+      color: #1e1e1e;
+      font: 400 14px/1.4 Poppins, sans-serif;
+      gap: 16px;
+      letter-spacing: 0;
+      padding: 11px 4px 11px 0;
+
+      span {
+        height: 12px;
+        width: 12px;
+
+        &::before,
+        &::after {
+          height: 2.25px;
+          width: 12px;
+        }
+      }
+    }
+    details p {
+      color: #1e1e1e;
+      font: 400 14px/1.45 Poppins, sans-serif;
+      max-width: none;
+      padding: 2px 24px 16px 0;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .v2-cta { font-size: 13px; }
+    .v2-cta-face {
+      gap: 8px;
+      min-height: 46px;
+      padding: 5px 6px 5px 18px;
+    }
+    .v2-cta-icon,
+    .v2-cta-icon img { width: 34px; }
+  }
+  @media (min-width: 761px) {
+    .skills-panel {
+      /* 5 colonnes et 5 gouttières ; 100 % = 9 colonnes et 10 gouttières. */
+      gap: calc(var(--grid-gutter) * 4);
+      grid-template-columns: minmax(0, 1fr) calc((100% - var(--grid-gutter) * 10) / 9 * 5 + var(--grid-gutter) * 5);
+    }
+    h2 { font-size: clamp(34px, 4.445vw, 92px); }
+    .v2-cta { margin-top: 44px; }
+    .skills-list {
+      summary {
+        font-size: clamp(14px, 1.112vw, 18px);
+        line-height: 1.5;
+        min-height: 78px;
+        padding: 18px 6px 18px 18px;
+      }
+      details p {
+        font-size: clamp(14px, 1.112vw, 18px);
+        line-height: 1.5;
+        padding: 11px 18px 40px;
+      }
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1000px) {
+    .skills-list {
+      summary {
+        gap: 10px;
+        padding-inline: 8px 4px;
+      }
+      details p { padding-inline: 8px; }
+    }
+  }
+}
+.homepage-v2.logo-billes-page.immersive-page .v2-footer-frame .v2-faq {
+  grid-auto-rows: max-content;
+  padding-block: 20px;
+
+  @media (max-width: 760px) and (max-height: 720px) {
+    padding-block: 14px;
+
+    .skills-panel { gap: 14px; }
+    h2 { font-size: 32px; }
+    .v2-cta { margin-top: 12px; }
+    .skills-list summary { padding-block: 9px; }
   }
 }
