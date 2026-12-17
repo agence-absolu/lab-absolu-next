@@ -1,4 +1,5 @@
 import { portalParticle } from "./portal-particle";
+import { portalWave } from "./portal-wave";
 import logoMarkup from "./absolu-logo-billes.svg?raw";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,10 +25,10 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
       bendThreshold: .02 + Math.random() * .12,
       dx: 0,
       dy: 0,
-      // Onde du cercle (homepage-v2) : vitesse relative au front et écart
-      // d'angle propres à chaque bille, pour l'éparpillement.
-      kick: .55 + Math.random() * .85,
-      spin: (Math.random() - .5) * 1.1,
+      // Aspiration par le cercle (homepage-v2) : moment où la bille décroche
+      // et courbure de sa trajectoire, propres à chacune.
+      release: .46 + Math.random() * .12,
+      spin: (Math.random() - .5) * .5,
     };
   });
 
@@ -63,11 +64,13 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
       const activePointer = bend > 0 ? null : pointer;
       const reach = 56 + portalRadius * 2.8;
       const waveAmplitude = Math.min(340, 18 + portalRadius * .62);
+      const wave = portalWave(portalRadius, scale);
       let moving = (footerEntrance === null && elapsed < 820) || target > 0 || bend > 0;
 
       context.clearRect(0, 0, width, height);
       context.fillStyle = "#fbf8f6";
-      context.beginPath();
+      // Un tracé par niveau de luminosité, du plus profond au plus proche.
+      const shades = Array.from({ length: 11 }, () => null);
 
       for (const point of points) {
         if (solidPortal && point.portalOrigin && portalRadius > 0) continue;
@@ -81,21 +84,35 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
         const distance = Math.hypot(dx, dy);
         const push = distance > 0 ? (1 - clamp(distance / 104)) ** 2 * 48 / distance : 0;
         const { waveX, waveY, waveDistance } = point;
-        const radius = point.radius * scale;
+        let radius = point.radius * scale;
+        let offsetX = 0;
+        let offsetY = 0;
+        let shade = 1;
         if (solidPortal) {
-          // Onde : quand le front du cercle approche une bille, elle part vers
-          // l'extérieur, chacune avec sa vitesse et un léger écart d'angle. Les
-          // plus rapides devancent le front et s'éparpillent, les autres sont
-          // rattrapées et recouvertes. L'écart ne dépend que du rayon : il ne se
-          // résorbe pas tant que le cercle est ouvert, et s'inverse au retour.
-          const band = 36 + portalRadius * .12;
-          const travel = portalRadius > 6 ? Math.max(0, portalRadius + band - waveDistance) * point.kick : 0;
-          const cos = Math.cos(point.spin);
-          const sin = Math.sin(point.spin);
+          // Surface en relief vue légèrement de biais : à l'approche du front,
+          // la bille descend dans un creux puis monte sur une crête. La hauteur
+          // se lit par le décalage vertical, la taille et la luminosité, sans
+          // écarter les billes du centre (elles s'amasseraient). Elle plonge
+          // ensuite sous le cercle en s'éloignant. Tout découle du rayon, donc
+          // s'inverse au retour.
+          const approach = wave.reach > 0 ? clamp(1 - (waveDistance - portalRadius) / wave.reach) : 0;
+          const fall = clamp((approach - point.release) / (.95 - point.release));
+          const pull = fall * fall * (3 - 2 * fall);
+          const level = -Math.sin(approach * Math.PI * 4) * Math.min(1, approach * 3) * wave.strength * (1 - pull);
+          const inside = Math.min(waveDistance, portalRadius * .6);
+          const reached = waveDistance * (1 - pull) + inside * pull;
+          const cos = Math.cos(point.spin * pull);
+          const sin = Math.sin(point.spin * pull);
           const ux = waveDistance > 0 ? waveX / waveDistance : 0;
           const uy = waveDistance > 0 ? waveY / waveDistance : 0;
-          const targetX = dx * push + (ux * cos - uy * sin) * travel;
-          const targetY = dy * push + (ux * sin + uy * cos) * travel;
+          offsetX = (ux * cos - uy * sin) * reached - waveX;
+          offsetY = (ux * sin + uy * cos) * reached - waveY - level * wave.height;
+          // +15 % au plus sur la crête, pour garder de l'air entre les billes
+          // (elles se touchent à +33 %).
+          radius *= (1 + level * (level > 0 ? .15 : .5)) * (1 - pull * .6);
+          shade = 1 + Math.min(0, level) * .6 - pull * .3;
+          const targetX = dx * push * (1 - pull);
+          const targetY = dy * push * (1 - pull);
           point.dx += (targetX - point.dx) * .25;
           point.dy += (targetY - point.dy) * .25;
           if (reduced.matches || Math.hypot(targetX - point.dx, targetY - point.dy) < .05) {
@@ -117,15 +134,23 @@ export function mountParticleLogo(logoElement, { portal = false } = {}) {
           } else moving = true;
         }
 
-        context.moveTo(x + point.dx + radius, y + point.dy);
-        context.arc(x + point.dx, y + point.dy, radius, 0, 2 * Math.PI);
+        const path = shades[Math.round(shade * 10)] ??= new Path2D();
+        const centerX = x + point.dx + offsetX;
+        const centerY = y + point.dy + offsetY;
+        path.moveTo(centerX + radius, centerY);
+        path.arc(centerX, centerY, radius, 0, 2 * Math.PI);
       }
-      context.fill();
+      shades.forEach((path, index) => {
+        if (!path) return;
+        context.globalAlpha = index / 10;
+        context.fill(path);
+      });
+      context.globalAlpha = 1;
       if (moving) schedule();
     }
 
     // homepage-v2 : le canvas couvre tout le hero, pour que les billes
-    // éparpillées par l'onde ne soient coupées nulle part.
+    // soulevées par l'onde ne soient coupées nulle part.
     const stage = solidPortal ? logoElement.closest(".hero") : null;
     if (stage) canvas.style.pointerEvents = "none";
 

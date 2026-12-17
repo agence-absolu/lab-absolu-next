@@ -1,4 +1,5 @@
 import { getFontEmbedCSS, toCanvas } from 'html-to-image';
+import { portalWave } from './portal-wave';
 
 // Surcouche WebGL du hero de homepage-v2 : pendant l'ouverture du cercle, les
 // éléments autour du logo (le rail est hors du hero) sont remplacés par une
@@ -29,31 +30,44 @@ void main() {
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
 }`;
 
-// Pour chaque pixel, on lit la capture un peu plus près ou plus loin du centre
-// du cercle : une ride qui précède le front (u_lead), plus étalée devant que
-// derrière, pour que les éléments ondulent avant d'être atteints.
+// Même surface en relief que les billes du logo : un creux puis une crête
+// précèdent le cercle. La hauteur décale verticalement et les creux
+// s'estompent dans le fond. Les éléments ne sont pas aspirés : l'onde
+// s'aplatit simplement avant le contact.
+// Le point affiché en p vient de q = p + hauteur(q), résolu par itérations
+// (la pente reste inférieure à 1, donc elles convergent).
 const FRAGMENT = `
 precision highp float;
 uniform sampler2D u_texture;
 uniform vec4 u_rect;
 uniform vec2 u_origin;
 uniform float u_radius;
-uniform float u_amplitude;
-uniform float u_width;
-uniform float u_wavelength;
-uniform float u_lead;
+uniform float u_reach;
+uniform float u_strength;
+uniform float u_height;
 varying vec2 v_position;
+float levelAt(vec2 point) {
+  float approach = clamp(1.0 - (length(point - u_origin) - u_radius) / max(u_reach, 1.0), 0.0, 1.0);
+  float settle = 1.0 - smoothstep(0.52, 0.95, approach);
+  return -sin(approach * 12.566371) * min(1.0, approach * 3.0) * u_strength * settle;
+}
+// Au-dessus et au-dessous du cercle, l'onde avance dans le sens du décalage :
+// elle écraserait les éléments au lieu de les faire onduler. On l'y réduit.
+float heightAt(vec2 point) {
+  vec2 offset = point - u_origin;
+  float vertical = offset.y * offset.y / max(dot(offset, offset), 1.0);
+  return u_height * (1.0 - 0.7 * vertical);
+}
 void main() {
-  vec2 offset = v_position - u_origin;
-  float distance = length(offset);
-  vec2 direction = distance > 0.0 ? offset / distance : vec2(0.0);
-  float front = distance - u_radius - u_lead;
-  float width = front > 0.0 ? u_width * 1.8 : u_width;
-  float envelope = exp(-(front * front) / (width * width));
-  float displacement = u_amplitude * envelope * sin(front / u_wavelength);
-  vec2 uv = (v_position - direction * displacement - u_rect.xy) / u_rect.zw;
+  vec2 source = v_position;
+  float level = 0.0;
+  for (int i = 0; i < 6; i++) {
+    level = levelAt(source);
+    source.y = v_position.y + level * heightAt(source);
+  }
+  vec2 uv = (source - u_rect.xy) / u_rect.zw;
   if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) discard;
-  gl_FragColor = texture2D(u_texture, uv);
+  gl_FragColor = texture2D(u_texture, uv) * (1.0 + min(level, 0.0) * 0.3);
 }`;
 
 export function mountHeroWave({ hero, elements, origin }) {
@@ -70,8 +84,8 @@ export function mountHeroWave({ hero, elements, origin }) {
 
   const program = createProgram(gl, VERTEX, FRAGMENT);
   const location = name => gl.getUniformLocation(program, name);
-  const uniforms = Object.fromEntries(['u_size', 'u_rect', 'u_origin', 'u_radius', 'u_amplitude',
-    'u_width', 'u_wavelength', 'u_lead', 'u_texture'].map(name => [name, location(name)]));
+  const uniforms = Object.fromEntries(['u_size', 'u_rect', 'u_origin', 'u_radius', 'u_reach',
+    'u_strength', 'u_height', 'u_texture'].map(name => [name, location(name)]));
   const buffer = gl.createBuffer();
   const position = gl.getAttribLocation(program, 'a_position');
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -80,7 +94,7 @@ export function mountHeroWave({ hero, elements, origin }) {
 
   let layers = [];
   let size = { width: 0, height: 0 };
-  let center = { x: 0, y: 0 };
+  let center = { x: 0, y: 0, ratio: 1 };
   let radius = 0;
   let swapped = false;
   let stale = true;
@@ -142,17 +156,17 @@ export function mountHeroWave({ hero, elements, origin }) {
     gl.uniform2f(uniforms.u_size, size.width, size.height);
     gl.uniform2f(uniforms.u_origin, center.x, center.y);
     gl.uniform1f(uniforms.u_radius, radius);
-    // La ride naît avec le cercle, puis s'élargit à mesure qu'il grandit.
-    const amplitude = 24 * Math.min(1, radius / 120);
-    gl.uniform1f(uniforms.u_amplitude, amplitude);
-    gl.uniform1f(uniforms.u_width, 60 + radius * .08);
-    gl.uniform1f(uniforms.u_wavelength, 18);
-    gl.uniform1f(uniforms.u_lead, 70 + radius * .2);
+    const wave = portalWave(radius, center.ratio);
+    // Relief adouci par rapport aux billes : textes et photo restent lisibles.
+    const height = wave.height * .6;
+    gl.uniform1f(uniforms.u_reach, wave.reach);
+    gl.uniform1f(uniforms.u_strength, wave.strength);
+    gl.uniform1f(uniforms.u_height, height);
     gl.uniform1i(uniforms.u_texture, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    const pad = amplitude + 4;  // débordement possible du contenu ondulé
+    const pad = height + 4;  // débordement possible du contenu ondulé
     for (const { rect: [x, y, w, h], texture } of layers) {
       // Quadrilatère agrandi : le contenu ondulé peut déborder de sa boîte.
       const left = x - pad, top = y - pad, right = x + w + pad, bottom = y + h + pad;

@@ -58,7 +58,7 @@ if (page) query.add(immersiveConditions, ({ conditions }) => {
     const x = logoBounds.left - heroBounds.left + portalParticle.x * ratio;
     const y = logoBounds.top - heroBounds.top + portalParticle.y * ratio;
     const radius = Math.hypot(Math.max(x, heroBounds.width - x), Math.max(y, heroBounds.height - y));
-    return { x, y, startScale: portalParticle.radius * ratio / 5, endScale: (radius + 2) / 5 };
+    return { x, y, ratio, startScale: portalParticle.radius * ratio / 5, endScale: (radius + 2) / 5 };
   }
 
   const intro = hero.querySelector('.v2-intro');
