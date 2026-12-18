@@ -304,8 +304,11 @@
 .homepage-v2 .v2-footer-frame .contact-footer-v2 > * {
   opacity: var(--footer-content-opacity, 0);
 }
-/* Le logo est déjà en place : le cercle le découvre en s'ouvrant. */
-.homepage-v2 .v2-footer-frame .contact-footer-v2 > .contact-footer-mark { opacity: 1; }
+/* Le logo apparaît en fondu dès que le cercle atteint le bas de la fenêtre
+   (homepage-v2-footer.js). */
+.homepage-v2 .v2-footer-frame .contact-footer-v2 > .contact-footer-mark {
+  opacity: var(--footer-mark-opacity, 0);
+}
 @media (max-width: 760px) {
   .homepage-v2 .v2-footer-frame .v2-faq { padding-inline-start: 65px; }
 }

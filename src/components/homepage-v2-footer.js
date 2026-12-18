@@ -26,6 +26,8 @@ export function mountFooterPortal(page) {
   const ease = gsap.parseEase('power2.inOut');
   // Ouverture du cercle : plus régulière, sans emballement au milieu du trajet.
   const easeOpening = gsap.parseEase('sine.inOut');
+  // Part de l'ouverture sur laquelle le logo apparaît en fondu.
+  const logoFade = .25;
   const events = new AbortController();
   let portalTravel;
   let geometry;
@@ -88,11 +90,13 @@ export function mountFooterPortal(page) {
     const opened = advance >= 1;
     if (advance === lastAdvance) return;
     lastAdvance = advance;
-    const { x, y, dot, maxRadius, railDistance, monogramDistance } = geometry;
+    const { x, y, dot, maxRadius, railDistance, monogramDistance, logoStart } = geometry;
     const radius = gsap.utils.interpolate(dot, maxRadius + 5, easeOpening(advance));
     footer.style.clipPath = advance > 0 && !opened ? 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)' : '';
     footer.style.visibility = advance > 0 ? 'visible' : 'hidden';
     footer.style.setProperty('--footer-content-opacity', ease(clamp((advance - .39) / .54)));
+    // Le logo apparaît en fondu dès que le cercle atteint le bas de la fenêtre.
+    footer.style.setProperty('--footer-mark-opacity', opened ? 1 : ease(clamp((advance - logoStart) / logoFade)));
     footer.inert = advance < .84;
     footer.toggleAttribute('data-revealed', advance >= .84);
     footer.toggleAttribute('data-rail-dark', advance > 0 && (opened || radius >= railDistance));
@@ -118,8 +122,13 @@ export function mountFooterPortal(page) {
       box.left + box.width / 2 - frameBox.left - x,
       box.top + box.height / 2 - y,
     );
+    const dot = pointBox.width / 2;
+    // Avancée à laquelle le bord du cercle touche le bas du cadre (collé en haut
+    // de la fenêtre, de sa hauteur) : inverse de sine.inOut sur le rayon.
+    const reach = clamp((frameBox.height - y - dot) / (maxRadius + 5 - dot));
     geometry = {
-      x, y, dot: pointBox.width / 2, maxRadius,
+      x, y, dot, maxRadius,
+      logoStart: Math.acos(1 - 2 * reach) / Math.PI,
       railDistance: distanceTo(rail.getBoundingClientRect()),
       monogramDistance: distanceTo(monogram.getBoundingClientRect()),
     };
@@ -149,7 +158,7 @@ export function mountFooterPortal(page) {
     track.before(faq);
     home.replaceWith(footer);
     track.remove();
-    for (const prop of ['clip-path', 'visibility', '--footer-content-opacity']) footer.style.removeProperty(prop);
+    for (const prop of ['clip-path', 'visibility', '--footer-content-opacity', '--footer-mark-opacity']) footer.style.removeProperty(prop);
     for (const attr of ['data-revealed', 'data-rail-dark', 'data-monogram-dark']) footer.removeAttribute(attr);
     panel.style.removeProperty('--v2-faq-height');
     faq.style.removeProperty('opacity');
