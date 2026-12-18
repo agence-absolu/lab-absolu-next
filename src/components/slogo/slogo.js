@@ -81,7 +81,6 @@ export function mountSlogo(stage, canvas, { frame, grid } = {}) {
     uSize: { value: new THREE.Vector2(1, 1) },
     uGlow: { value: 0 },
     uShade: { value: 0 },
-    uGlowCenter: { value: new THREE.Vector2(0.5, 0.42) }, // centre du halo (0–1, y vers le bas)
     uCell: { value: 1 }, // côté d'une cellule de la grille, px
     uLines: { value: new THREE.Vector2() }, // décalage des lignes verticales (x) et horizontales (y)
     uDots: { value: new THREE.Vector2() }, // décalage des points
@@ -97,7 +96,6 @@ export function mountSlogo(stage, canvas, { frame, grid } = {}) {
         uniform vec2 uSize; // taille CSS du canevas, en px
         uniform float uGlow; // halo lumineux derrière l'amas
         uniform float uShade; // assombrissement du bas
-        uniform vec2 uGlowCenter; // centre du halo, y vers le bas
         uniform float uCell;
         uniform vec2 uLines;
         uniform vec2 uDots;
@@ -120,7 +118,7 @@ export function mountSlogo(stage, canvas, { frame, grid } = {}) {
           // Halo lumineux, d'après Squish : le fond s'éclaire en douceur
           // derrière l'amas (un peu au-dessus du centre) et s'assombrit vers
           // le bas. Calculé en linéaire, comme la lumière.
-          vec2 q = vec2((vUv.x - uGlowCenter.x) * uSize.x / uSize.y, (1.0 - vUv.y) - uGlowCenter.y);
+          vec2 q = vec2((vUv.x - 0.5) * uSize.x / uSize.y, (1.0 - vUv.y) - 0.42);
           col *= mix(1.0 - uShade, 1.0, smoothstep(1.05, 0.0, 1.0 - vUv.y));
           col *= 1.0 + exp(-dot(q, q) * 1.1) * uGlow;
           gl_FragColor = vec4(col, 1.0);
@@ -538,9 +536,9 @@ export function mountSlogo(stage, canvas, { frame, grid } = {}) {
     grabPull: 45, // ressort qui entraîne la lettre vers la main
     grabPullDamping: 6, // son amorti : la lettre suit sans fouetter
     // Fond, d'après Squish
-    glow: 0.25, // halo lumineux derrière l’amas (0,45 dans Squish, sur fond sombre)
-    // Dans une page (`frame`), ni l'un ni l'autre : le fond doit rester celui
-    // du hero autour du texte et de la carte.
+    // Dans une page (`frame`), ni halo, ni assombrissement, ni vignettage : le
+    // fond doit rester celui du hero autour du texte et de la carte.
+    glow: frame ? 0 : 0.25, // halo lumineux derrière l’amas (0,45 dans Squish, sur fond sombre)
     shade: frame ? 0 : 0.2, // assombrissement du bas de l'écran
     vignette: frame ? 0 : 0.35, // coins assombris (Squish : 0,35)
     grain: 0.012, // grain animé (Squish : 0,012)
@@ -788,7 +786,6 @@ export function mountSlogo(stage, canvas, { frame, grid } = {}) {
         w / 2 + center.x * scale - (zone.x + zone.width / 2),
         h / 2 - center.y * scale - (zone.y + zone.height / 2),
         w, h);
-      backdropUniforms.uGlowCenter.value.set((zone.x + zone.width / 2) / w, (zone.y + zone.height / 2) / h);
       return;
     }
     // Marge latérale réduite sur un écran étroit (téléphone en portrait) : le

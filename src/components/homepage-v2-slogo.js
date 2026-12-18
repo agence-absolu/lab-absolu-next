@@ -3,6 +3,12 @@
 // menu) reste par-dessus, la page défile normalement et le cercle blanc de la
 // transition le recouvre comme le logo d'origine. L'animation n'est chargée
 // qu'au premier clic, et mise en veille hors de vue.
+import { logoWidth } from './portal-particle';
+
+// Fin du « u » dans logo-billes.svg (unités du SVG) : le slogo n'a pas de point
+// final, il s'aligne sur les lettres seules.
+const lettersWidth = 1182.7;
+
 export function mountSlogoEgg(hero) {
   const menu = document.querySelector('#project-menu');
   const logo = hero.querySelector('.hero-logo');
@@ -16,11 +22,16 @@ export function mountSlogoEgg(hero) {
 
   const covered = () => hero.hasAttribute('data-portal-covered');
 
-  // Boîte du logo dans le repère du hero : le mot en matières s'y pose.
+  // Lettres du logo (point exclu), dans le repère du hero : le mot en matières s'y pose.
   function frame() {
     const heroBox = hero.getBoundingClientRect();
     const box = logo.getBoundingClientRect();
-    return { x: box.left - heroBox.left, y: box.top - heroBox.top, width: box.width, height: box.height };
+    return {
+      x: box.left - heroBox.left,
+      y: box.top - heroBox.top,
+      width: box.width * lettersWidth / logoWidth,
+      height: box.height,
+    };
   }
 
   // Grille du fond du hero (logo-billes.css), lue telle que calculée : en vw sur
