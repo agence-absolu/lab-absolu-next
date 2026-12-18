@@ -867,10 +867,13 @@
     &:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.5; }
 
-    /* Mobile : bouton discret, l'amas occupe déjà le haut du hero. */
+    /* Mobile : bouton discret, l'amas occupe déjà le haut du hero. Centré sur le
+       contenu, entre le menu et le bord droit (padding du hero : 65px à gauche,
+       14px à droite, logo-billes.css). */
     @media (max-width: 760px) {
       font-size: 12px;
       gap: 6px;
+      left: calc(50% + (65px - 14px) / 2);
       min-height: 28px;
       padding: 4px 11px;
 
