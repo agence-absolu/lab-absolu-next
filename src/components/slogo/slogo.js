@@ -22,7 +22,8 @@ function rng(seed) {
  * Prépare la scène dans `canvas` ; `stage` est l'élément qui le contient et
  * suit le pointeur. `frame()`, si fourni, rend la zone (px, relative au canevas)
  * où poser le mot au repos : le canevas peut alors couvrir plus large (tout le
- * hero) sans que le mot y soit centré ni agrandi. `grid()`, si fourni, rend la
+ * hero) sans que le mot y soit centré ni agrandi. La zone peut fixer le rayon
+ * de l'amas (`heap`, px). `grid()`, si fourni, rend la
  * grille du fond en px ({ cell, lines: [x, y], dots: [x, y] }) : celle du hero
  * sur mobile n'est pas en vw.
  */
@@ -1151,10 +1152,11 @@ export function mountSlogo(stage, canvas, { frame, grid } = {}) {
       for (const l of letters) radius = Math.max(radius, l.body.x.distanceTo(heapCentroid) + l.body.radius * 0.6);
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const zone = camera.userData.zone;
-      // Avec une zone, l'amas tient dans un cercle de rayon `heapZone` × sa
-      // hauteur, autour d'elle ; sinon, dans tout le canevas.
+      // Avec une zone, l'amas tient dans un cercle autour d'elle (rayon fourni,
+      // ou `heapZone` × sa hauteur) ; sinon, dans tout le canevas.
+      const heapRadius = zone?.heap ?? zone?.height * tuning.heapZone;
       const heapDistance = zone
-        ? (canvas.clientHeight * radius * tuning.frameMargin) / (2 * t * zone.height * tuning.heapZone)
+        ? (canvas.clientHeight * radius * tuning.frameMargin) / (2 * t * heapRadius)
         : (radius * tuning.frameMargin) / (t * Math.min(camera.aspect, 1));
       wantDistance = word + (heapDistance - word) * blend;
       heapCentroid.multiplyScalar(blend);

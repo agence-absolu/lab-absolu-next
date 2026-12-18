@@ -8,6 +8,10 @@ import { logoWidth } from './portal-particle';
 // Fin du « u » dans logo-billes.svg (unités du SVG) : le slogo n'a pas de point
 // final, il s'aligne sur les lettres seules.
 const lettersWidth = 1182.7;
+// Mobile (homepage-v2.css) : le logo n'y fait que 67 px de haut, l'amas se
+// règle sur sa largeur. Rayon de l'amas, en largeurs du mot.
+const mobile = matchMedia('(max-width: 760px)');
+const mobileHeap = .42;
 
 export function mountSlogoEgg(hero) {
   const menu = document.querySelector('#project-menu');
@@ -26,11 +30,13 @@ export function mountSlogoEgg(hero) {
   function frame() {
     const heroBox = hero.getBoundingClientRect();
     const box = logo.getBoundingClientRect();
+    const width = box.width * lettersWidth / logoWidth;
     return {
       x: box.left - heroBox.left,
       y: box.top - heroBox.top,
-      width: box.width * lettersWidth / logoWidth,
+      width,
       height: box.height,
+      heap: mobile.matches ? width * mobileHeap : undefined,
     };
   }
 
