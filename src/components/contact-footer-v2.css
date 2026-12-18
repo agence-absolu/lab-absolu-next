@@ -100,7 +100,7 @@
   min-height: clamp(42px, 4.5cqw, 65px);
   color: #171717;
   text-align: center;
-  font: 650 clamp(15px, 1.8cqw, 26px)/.93 'Instrument Sans', sans-serif;
+  font: 600 clamp(15px, 1.8cqw, 26px)/.93 Poppins, sans-serif;
 }
 .contact-footer-link > span {
   position: absolute;
