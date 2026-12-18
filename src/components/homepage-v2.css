@@ -866,6 +866,16 @@
     &:hover { background: rgb(255 255 255 / 20%); }
     &:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.5; }
+
+    /* Mobile : bouton discret, l'amas occupe déjà le haut du hero. */
+    @media (max-width: 760px) {
+      font-size: 12px;
+      gap: 6px;
+      min-height: 28px;
+      padding: 4px 11px;
+
+      svg { height: 8px; width: 8px; }
+    }
   }
   [data-slogo='ready'] > & .v2-slogo-close {
     opacity: 1;

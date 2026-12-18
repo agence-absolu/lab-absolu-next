@@ -11,7 +11,7 @@ const lettersWidth = 1182.7;
 // Mobile (homepage-v2.css) : le logo n'y fait que 67 px de haut, l'amas se
 // règle sur sa largeur. Rayon de l'amas, en largeurs du mot.
 const mobile = matchMedia('(max-width: 760px)');
-const mobileHeap = .42;
+const mobileHeap = .55;
 
 export function mountSlogoEgg(hero) {
   const menu = document.querySelector('#project-menu');
