@@ -1,6 +1,6 @@
 // Logo Absolu en matières, repris de la démo « slogo » du lab
 // (https://lab.agence-absolu.com/slogo/) : sans gonflement d'ouverture, sans mélange
-// des matières ni panneau de réglage. Ouvert par homepage-v2-slogo.js.
+// des matières ni panneau de réglage. Joué dans le hero par homepage-v2-slogo.js.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildLetters, logoSize } from './logo.js';
@@ -18,8 +18,15 @@ function rng(seed) {
   };
 }
 
-/** Prépare la scène dans `canvas` ; `stage` est l'élément plein écran qui le contient. */
-export function mountSlogo(stage, canvas) {
+/**
+ * Prépare la scène dans `canvas` ; `stage` est l'élément qui le contient et
+ * suit le pointeur. `frame()`, si fourni, rend la zone (px, relative au canevas)
+ * où poser le mot au repos : le canevas peut alors couvrir plus large (tout le
+ * hero) sans que le mot y soit centré ni agrandi. `grid()`, si fourni, rend la
+ * grille du fond en px ({ cell, lines: [x, y], dots: [x, y] }) : celle du hero
+ * sur mobile n'est pas en vw.
+ */
+export function mountSlogo(stage, canvas, { frame, grid } = {}) {
   // ---------------------------------------------------------------- scène
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -74,6 +81,10 @@ export function mountSlogo(stage, canvas) {
     uSize: { value: new THREE.Vector2(1, 1) },
     uGlow: { value: 0 },
     uShade: { value: 0 },
+    uGlowCenter: { value: new THREE.Vector2(0.5, 0.42) }, // centre du halo (0–1, y vers le bas)
+    uCell: { value: 1 }, // côté d'une cellule de la grille, px
+    uLines: { value: new THREE.Vector2() }, // décalage des lignes verticales (x) et horizontales (y)
+    uDots: { value: new THREE.Vector2() }, // décalage des points
   };
   const backdrop = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
@@ -86,18 +97,21 @@ export function mountSlogo(stage, canvas) {
         uniform vec2 uSize; // taille CSS du canevas, en px
         uniform float uGlow; // halo lumineux derrière l'amas
         uniform float uShade; // assombrissement du bas
+        uniform vec2 uGlowCenter; // centre du halo, y vers le bas
+        uniform float uCell;
+        uniform vec2 uLines;
+        uniform vec2 uDots;
         varying vec2 vUv;
         void main() {
           vec2 px = vec2(vUv.x, 1.0 - vUv.y) * uSize; // repère CSS, y vers le bas
-          float vw = uSize.x / 100.0;
-          float cell = 6.6667 * vw;
+          float cell = uCell;
           vec3 col = vec3(0.243, 0.471, 1.0);
-          // Lignes de 1px, décalées de 2,85vw.
-          vec2 l = mod(px - 2.85 * vw, cell);
+          // Lignes de 1px.
+          vec2 l = mod(px - uLines, cell);
           float line = max(step(l.x, 1.0), step(l.y, 1.0));
           col = mix(col, vec3(1.0), line * 0.067);
           // Points : radial-gradient(circle, #14234740 .8px, transparent 1.4px).
-          vec2 d = mod(px - vec2(-0.4167, -0.486) * vw, cell) - cell * 0.5;
+          vec2 d = mod(px - uDots, cell) - cell * 0.5;
           float dotMask = 1.0 - smoothstep(0.8, 1.4, length(d));
           col = mix(col, vec3(0.078, 0.137, 0.278), dotMask * 0.25);
           // Motif composé en sRGB comme le CSS, puis passé en linéaire : la
@@ -106,7 +120,7 @@ export function mountSlogo(stage, canvas) {
           // Halo lumineux, d'après Squish : le fond s'éclaire en douceur
           // derrière l'amas (un peu au-dessus du centre) et s'assombrit vers
           // le bas. Calculé en linéaire, comme la lumière.
-          vec2 q = vec2((vUv.x - 0.5) * uSize.x / uSize.y, (1.0 - vUv.y) - 0.42);
+          vec2 q = vec2((vUv.x - uGlowCenter.x) * uSize.x / uSize.y, (1.0 - vUv.y) - uGlowCenter.y);
           col *= mix(1.0 - uShade, 1.0, smoothstep(1.05, 0.0, 1.0 - vUv.y));
           col *= 1.0 + exp(-dot(q, q) * 1.1) * uGlow;
           gl_FragColor = vec4(col, 1.0);
@@ -525,14 +539,17 @@ export function mountSlogo(stage, canvas) {
     grabPullDamping: 6, // son amorti : la lettre suit sans fouetter
     // Fond, d'après Squish
     glow: 0.25, // halo lumineux derrière l’amas (0,45 dans Squish, sur fond sombre)
-    shade: 0.2, // assombrissement du bas de l'écran
-    vignette: 0.35, // coins assombris (Squish : 0,35)
+    // Dans une page (`frame`), ni l'un ni l'autre : le fond doit rester celui
+    // du hero autour du texte et de la carte.
+    shade: frame ? 0 : 0.2, // assombrissement du bas de l'écran
+    vignette: frame ? 0 : 0.35, // coins assombris (Squish : 0,35)
     grain: 0.012, // grain animé (Squish : 0,012)
     // Cadrage automatique, façon Squish : la caméra cadre le mot, puis l'amas
     // (plus compact) quand il se forme, et suit son centre.
     autoFrame: true,
     frameMargin: 1, // marge autour de l'amas (1 = l'amas touche le bord)
     frameSpeed: 2, // vitesse de recadrage (s⁻¹)
+    heapZone: 1.1, // rayon de l'amas, en hauteurs de la zone du mot (avec `frame`)
     autoForm: 3.5, // tactile : s sans geste avant que l'amas se forme tout seul
     autoHold: 7, // tactile : s sans geste avant qu'il se dénoue
     orbitReach: 0.9, // distance à l'amas en deçà de laquelle on peut le faire tourner sans le dénouer
@@ -545,7 +562,9 @@ export function mountSlogo(stage, canvas) {
   let pointerInside = false;
   function updatePointer(e) {
     pointerInside = true;
-    pointer.set((e.clientX / canvas.clientWidth) * 2 - 1, -(e.clientY / canvas.clientHeight) * 2 + 1);
+    // Repère du canevas, qui n'est pas forcément calé sur la fenêtre.
+    const box = canvas.getBoundingClientRect();
+    pointer.set(((e.clientX - box.left) / box.width) * 2 - 1, -((e.clientY - box.top) / box.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     raycaster.ray.intersectPlane(plane, pointerWorld);
   }
@@ -747,11 +766,34 @@ export function mountSlogo(stage, canvas) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     backdropUniforms.uSize.value.set(w, h);
+    // Grille du hero : cellule de 6,6667vw, lignes décalées de 2,85vw, points
+    // de (−0,4167vw ; −0,486vw), sauf grille fournie.
+    const vw = w / 100;
+    const pattern = grid?.() ?? { cell: 6.6667 * vw, lines: [2.85 * vw, 2.85 * vw], dots: [-0.4167 * vw, -0.486 * vw] };
+    backdropUniforms.uCell.value = pattern.cell;
+    backdropUniforms.uLines.value.set(...pattern.lines);
+    backdropUniforms.uDots.value.set(...pattern.dots);
     camera.aspect = w / h;
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const zone = frame?.();
+    if (zone) {
+      // Mot de la largeur de la zone, centré sur elle : la projection est
+      // décalée (setViewOffset) pour que l'axe de la caméra tombe sur la zone.
+      const center = bounds.getCenter(new THREE.Vector2());
+      const distance = (h * (bounds.max.x - bounds.min.x)) / (2 * t * zone.width);
+      const scale = h / (2 * t * distance); // px par unité au plan du mot
+      camera.userData.distance = distance;
+      camera.userData.zone = zone;
+      camera.setViewOffset(w, h,
+        w / 2 + center.x * scale - (zone.x + zone.width / 2),
+        h / 2 - center.y * scale - (zone.y + zone.height / 2),
+        w, h);
+      backdropUniforms.uGlowCenter.value.set((zone.x + zone.width / 2) / w, (zone.y + zone.height / 2) / h);
+      return;
+    }
     // Marge latérale réduite sur un écran étroit (téléphone en portrait) : le
     // mot y paraissait minuscule.
     const fit = new THREE.Vector2(bounds.max.x - bounds.min.x + (w < h ? 0.25 : 0.9), 3.4);
-    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     camera.userData.distance = Math.max(fit.y / 2 / t, fit.x / 2 / (t * camera.aspect));
     camera.updateProjectionMatrix();
   }
@@ -1111,7 +1153,12 @@ export function mountSlogo(stage, canvas) {
       let radius = 0;
       for (const l of letters) radius = Math.max(radius, l.body.x.distanceTo(heapCentroid) + l.body.radius * 0.6);
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const heapDistance = (radius * tuning.frameMargin) / (t * Math.min(camera.aspect, 1));
+      const zone = camera.userData.zone;
+      // Avec une zone, l'amas tient dans un cercle de rayon `heapZone` × sa
+      // hauteur, autour d'elle ; sinon, dans tout le canevas.
+      const heapDistance = zone
+        ? (canvas.clientHeight * radius * tuning.frameMargin) / (2 * t * zone.height * tuning.heapZone)
+        : (radius * tuning.frameMargin) / (t * Math.min(camera.aspect, 1));
       wantDistance = word + (heapDistance - word) * blend;
       heapCentroid.multiplyScalar(blend);
     }
@@ -1181,6 +1228,14 @@ export function mountSlogo(stage, canvas) {
     pause() {
       playing = false;
       renderer.setAnimationLoop(null);
+    },
+    /** Met en veille sans rien remettre à zéro (scène hors de vue). */
+    hold() {
+      renderer.setAnimationLoop(null);
+    },
+    /** Reprend là où `hold` s'était arrêté. */
+    resume() {
+      if (playing) renderer.setAnimationLoop(render);
     },
   };
 }
